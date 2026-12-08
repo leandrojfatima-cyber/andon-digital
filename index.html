@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Andon Digital — Produção de Hora em Hora</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+
+        /* Lentes do Semáforo Industrial */
+        .lens-off { background: #0f172a; border-color: #1e293b; opacity: 0.35; }
+        .lens-green {
+            background: radial-gradient(circle at 35% 35%, #6ee7b7, #10b981 55%, #047857);
+            border-color: #34d399;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.85), inset 0 0 4px rgba(255, 255, 255, 0.5);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .lens-yellow {
+            background: radial-gradient(circle at 35% 35%, #fde68a, #f59e0b 55%, #b45309);
+            border-color: #fbbf24;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.85), inset 0 0 4px rgba(255, 255, 255, 0.5);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        .lens-red {
+            background: radial-gradient(circle at 35% 35%, #fda4af, #f43f5e 55%, #be123c);
+            border-color: #fb7185;
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.85), inset 0 0 4px rgba(255, 255, 255, 0.5);
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+        /* Modo Claro (Light Theme) - Visual Executivo de Apresentação */
+        html.theme-light body { background-color: #eef2f6 !important; color: #0f172a !important; }
+        html.theme-light header {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #cbd5e1 !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        html.theme-light .bg-\[\#1e293b\],
+        html.theme-light .bg-\[\#0f172a\],
+        html.theme-light .bg-\[\#0f172a\]\/90,
+        html.theme-light .bg-\[\#090d16\] {
+            background-color: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+        }
+        html.theme-light .bg-slate-900,
+        html.theme-light .bg-slate-900\/80,
+        html.theme-light .bg-slate-900\/50,
+        html.theme-light .bg-slate-950,
+        html.theme-light .bg-slate-800 {
+            background-color: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html.theme-light input[type="number"],
+        html.theme-light input[type="text"],
+        html.theme-light input[type="date"],
+        html.theme-light select {
+            background-color: #ffffff !important;
+            border-color: #94a3b8 !important;
+            color: #0f172a !important;
+        }
+        html.theme-light #trechoSelect,
+        html.theme-light #activeDatePicker {
+            background-color: transparent !important;
+            border-color: transparent !important;
+        }
+        /* Pílulas e Badges no Tema Claro (sem blocos preto-azulados) */
+        html.theme-light .bg-sky-950,
+        html.theme-light .bg-sky-950\/70,
+        html.theme-light .bg-sky-950\/60 {
+            background-color: #e0f2fe !important;
+            border-color: #7dd3fc !important;
+            color: #0369a1 !important;
+        }
+        html.theme-light .bg-amber-950,
+        html.theme-light .bg-amber-950\/70,
+        html.theme-light .bg-amber-950\/80 {
+            background-color: #fef3c7 !important;
+            border-color: #fcd34d !important;
+            color: #92400e !important;
+        }
+        html.theme-light .bg-violet-950,
+        html.theme-light .bg-violet-950\/60,
+        html.theme-light .bg-violet-950\/80 {
+            background-color: #ede9fe !important;
+            border-color: #c4b5fd !important;
+            color: #5b21b6 !important;
+        }
+        html.theme-light .bg-rose-900\/60,
+        html.theme-light .bg-rose-950\/70 {
+            background-color: #ffe4e6 !important;
+            border-color: #fda4af !important;
+            color: #be123c !important;
+        }
+        /* Botões de Ação com Alto Contraste no Tema Claro */
+        html.theme-light #btnOpenRules {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+            color: #92400e !important;
+        }
+        html.theme-light #btnExportBackup {
+            background-color: #ffedd5 !important;
+            border-color: #f97316 !important;
+            color: #9a3412 !important;
+        }
+        html.theme-light #btnImportBackup {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #166534 !important;
+        }
+        html.theme-light #btnManageTrechos {
+            background-color: #e0f2fe !important;
+            border-color: #38bdf8 !important;
+            color: #0369a1 !important;
+        }
+        /* Tipografia Nítida no Tema Claro */
+        html.theme-light .text-white,
+        html.theme-light .text-slate-100,
+        html.theme-light .text-slate-200 { color: #0f172a !important; }
+        html.theme-light .text-slate-300,
+        html.theme-light .text-slate-400 { color: #475569 !important; }
+        html.theme-light .text-sky-200,
+        html.theme-light .text-sky-300,
+        html.theme-light .text-sky-400 { color: #0369a1 !important; }
+        html.theme-light .text-emerald-200,
+        html.theme-light .text-emerald-300,
+        html.theme-light .text-emerald-400 { color: #047857 !important; }
+        html.theme-light .text-amber-200,
+        html.theme-light .text-amber-300,
+        html.theme-light .text-amber-400 { color: #b45309 !important; }
+        html.theme-light .text-violet-200,
+        html.theme-light .text-violet-300,
+        html.theme-light .text-violet-400 { color: #6d28d9 !important; }
+        html.theme-light .text-rose-200,
+        html.theme-light .text-rose-300,
+        html.theme-light .text-rose-400 { color: #be123c !important; }
+        /* Anel Circular Meta do Turno & Divisores Suaves */
+        html.theme-light #donutArcBg { stroke: #e2e8f0 !important; }
+        html.theme-light .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+        html.theme-light .border-slate-700,
+        html.theme-light .border-slate-700\/80,
+        html.theme-light .border-slate-700\/70 { border-color: #cbd5e1 !important; }
+        html.theme-light .lens-off { background: #e2e8f0; border-color: #94a3b8; opacity: 0.55; }
+        /* Manter texto branco nos botões sólidos coloridos */
+        html.theme-light #btnFinishShift,
+        html.theme-light #btnOpenShiftPass,
+        html.theme-light #btnOpenGuide,
+        html.theme-light #btnPrint,
+        html.theme-light #btnRealPlus,
+        html.theme-light .hour-filter-btn.bg-sky-600,
+        html.theme-light .period-btn.bg-violet-600 {
+            color: #ffffff !important;
+        }
+        html.theme-light #btnFinishShift span,
+        html.theme-light #btnOpenShiftPass span,
+        html.theme-light #btnOpenGuide span,
+        html.theme-light #btnPrint span {
+            color: #ffffff !important;
+        }
+
+        /* Impressão em 1 Folha A4 Paisagem Completa */
+        @page {
+            size: A4 landscape;
+            margin: 5mm;
+        }
+        @media print {
+            html, body {
+                width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body:not(.printing-guide) {
+                display: block !important;
+                zoom: 0.88 !important;
+            }
+            body:not(.printing-guide) main {
+                display: block !important;
+                overflow: visible !important;
+                height: auto !important;
+                padding: 8px 0 0 0 !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(1) {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                margin-bottom: 8px !important;
+                break-inside: avoid !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(1) { grid-column: span 4 / span 4 !important; }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(2) { grid-column: span 2 / span 2 !important; }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(3) { grid-column: span 3 / span 3 !important; }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(4) { grid-column: span 1 / span 1 !important; }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(5) { grid-column: span 1 / span 1 !important; }
+            body:not(.printing-guide) main > div:nth-child(1) > div:nth-child(6) { grid-column: span 1 / span 1 !important; }
+
+            body:not(.printing-guide) main > div:nth-child(2) {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                break-inside: avoid !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > div:nth-child(1) {
+                grid-column: span 8 / span 8 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 8px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) {
+                grid-column: span 8 / span 8 !important;
+                height: 265px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) {
+                grid-column: span 4 / span 4 !important;
+                height: 265px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) {
+                height: 185px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > section:nth-child(2) {
+                grid-column: span 4 / span 4 !important;
+                height: 458px !important;
+            }
+            body:not(.printing-guide) main > div:nth-child(2) > section:nth-child(2) > div:nth-child(2) {
+                overflow: visible !important;
+            }
+            body.printing-guide {
+                height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 8mm !important;
+            }
+            body.printing-guide > *:not(#guideModal) { display: none !important; }
+            body.printing-guide #guideModal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            body.printing-guide #guideModalCard {
+                max-width: 100% !important;
+                max-height: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            body.printing-guide #guideModalScroll {
+                overflow: visible !important;
+                max-height: none !important;
+            }
+            .no-print { display: none !important; }
+            .bg-\[\#1e293b\], .bg-\[\#0f172a\], header {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+            }
+            .bg-slate-900, .bg-slate-900\/80, .bg-slate-950, .bg-slate-800 {
+                background-color: #f1f5f9 !important;
+                border-color: #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+            .bg-sky-950, .bg-sky-950\/70, .bg-sky-950\/60 {
+                background-color: #e0f2fe !important;
+                border-color: #7dd3fc !important;
+                color: #0369a1 !important;
+            }
+            .bg-amber-950, .bg-amber-950\/70, .bg-amber-950\/80 {
+                background-color: #fef3c7 !important;
+                border-color: #fcd34d !important;
+                color: #92400e !important;
+            }
+            .bg-violet-950, .bg-violet-950\/60 {
+                background-color: #ede9fe !important;
+                border-color: #c4b5fd !important;
+                color: #5b21b6 !important;
+            }
+            #donutArcBg { stroke: #e2e8f0 !important; }
+            #periodChartContainer rect[fill="#1e293b"] { fill: #e2e8f0 !important; stroke: #cbd5e1 !important; }
+            #hourlyChartContainer rect[fill="#334155"] { fill: #cbd5e1 !important; }
+            .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+            .text-white, .text-slate-100, .text-slate-200 { color: #0f172a !important; }
+            .text-slate-300, .text-slate-400 { color: #475569 !important; }
+            .text-sky-200, .text-sky-300, .text-sky-400 { color: #0369a1 !important; }
+            .text-emerald-200, .text-emerald-300, .text-emerald-400 { color: #047857 !important; }
+            .text-amber-200, .text-amber-300, .text-amber-400 { color: #b45309 !important; }
+            .text-violet-200, .text-violet-300, .text-violet-400 { color: #6d28d9 !important; }
+            .text-rose-200, .text-rose-300, .text-rose-400 { color: #be123c !important; }
+            input, select {
+                border: 1px solid #cbd5e1 !important;
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+            }
+            #trechoSelect, #activeDatePicker {
+                border: none !important;
+                background-color: transparent !important;
+            }
+            .lens-off { background: #e2e8f0 !important; border-color: #94a3b8 !important; opacity: 0.5 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#0b1120] text-slate-100">
+
+    <!-- CABEÇALHO INTELIGENTE RESPONSIVO -->
+    <header class="bg-[#0f172a] border-b border-slate-800 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+        <!-- Grupo Esquerdo: Título + Trecho + Data + Relógio/Hora -->
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <i data-lucide="activity" class="w-4 h-4 text-sky-400"></i>
+                <span class="font-black text-xs tracking-wide uppercase text-white">Andon Digital</span>
+            </div>
+
+            <!-- Seletor de Linha/Trecho + Botão Lápis -->
+            <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 shrink-0">
+                <select id="trechoSelect" title="Selecionar Linha e Trecho" class="bg-transparent text-[11px] font-extrabold text-white focus:outline-none cursor-pointer"></select>
+                <button id="btnManageTrechos" type="button" title="Editar, Criar ou Excluir Linhas e Trechos"
+                        class="p-0.5 rounded bg-sky-600/20 hover:bg-sky-600/40 border border-sky-500/40 text-sky-300 transition-colors">
+                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+            </div>
+
+            <!-- Navegação Rápida de Data + Zerar Dia -->
+            <div class="flex items-center gap-1 bg-violet-950/60 border border-violet-700/60 rounded-lg px-1.5 py-0.5 shrink-0">
+                <button id="btnPrevDate" type="button" title="Dia Anterior" class="px-1 rounded hover:bg-violet-800/60 text-violet-200 font-bold text-[11px]">◀</button>
+                <input id="activeDatePicker" type="date" title="Selecionar Data" class="bg-transparent font-mono text-[11px] font-bold text-violet-200 focus:outline-none cursor-pointer w-[94px]">
+                <button id="btnNextDate" type="button" title="Próximo Dia" class="px-1 rounded hover:bg-violet-800/60 text-violet-200 font-bold text-[11px]">▶</button>
+                <button id="btnResetDay" type="button" title="Zerar somente o dia atual na tela"
+                        class="no-print ml-0.5 px-1.5 py-0.5 rounded bg-rose-900/60 hover:bg-rose-700 border border-rose-600/60 text-[10px] font-extrabold text-rose-200">
+                    Zerar Dia
+                </button>
+            </div>
+
+            <!-- Relógio + Faixa Horária -->
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5 shrink-0">
+                <span id="liveClock" class="font-mono text-[11px] font-bold text-emerald-400">06:00:00</span>
+                <select id="slotSelect" title="Selecionar Faixa Horária" class="bg-sky-950 border border-sky-700 rounded px-1 py-0.5 font-mono text-[11px] font-bold text-sky-200 focus:outline-none cursor-pointer"></select>
+            </div>
+        </div>
+
+        <!-- Grupo Direito: Botões de Ação Fluídos -->
+        <div class="no-print flex-1 min-w-[280px] grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1.5">
+            <button id="btnFinishShift" type="button" title="Consolidar turno no histórico mensal e iniciar próximo turno zerado"
+                    class="flex-1 px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-[10px] sm:text-[10.5px] font-extrabold text-white flex items-center justify-center gap-1 shadow whitespace-nowrap">
+                <i data-lucide="flag" class="w-3 h-3 shrink-0"></i>
+                <span>Finalizar</span>
+            </button>
+
+            <button id="btnOpenRules" type="button" class="flex-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] sm:text-[10.5px] font-bold text-amber-300 flex items-center justify-center gap-1 whitespace-nowrap">
+                <i data-lucide="sliders" class="w-3 h-3 shrink-0"></i>
+                <span>Regras</span>
+            </button>
+
+            <button id="btnOpenShiftPass" type="button" class="flex-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[10px] sm:text-[10.5px] font-extrabold text-white flex items-center justify-center gap-1 shadow whitespace-nowrap">
+                <i data-lucide="message-square" class="w-3 h-3 shrink-0"></i>
+                <span>Passagem</span>
+            </button>
+
+            <button id="btnOpenGuide" type="button" class="flex-1 px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[10px] sm:text-[10.5px] font-extrabold text-white flex items-center justify-center gap-1 shadow whitespace-nowrap">
+                <i data-lucide="book-open" class="w-3 h-3 shrink-0"></i>
+                <span>Manual</span>
+            </button>
+
+            <button id="btnExportBackup" type="button" title="Salvar cópia de segurança (.JSON) dos dados"
+                    class="flex-1 px-2 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/50 text-[10px] sm:text-[10.5px] font-bold text-amber-200 flex items-center justify-center gap-1 whitespace-nowrap">
+                <i data-lucide="download" class="w-3 h-3 shrink-0"></i>
+                <span>Backup</span>
+            </button>
+
+            <button id="btnImportBackup" type="button" title="Restaurar dados a partir de um arquivo .JSON"
+                    class="flex-1 px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/50 text-[10px] sm:text-[10.5px] font-bold text-emerald-200 flex items-center justify-center gap-1 whitespace-nowrap">
+                <i data-lucide="upload" class="w-3 h-3 shrink-0"></i>
+                <span>Restaurar</span>
+            </button>
+            <input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden">
+
+            <button id="btnDownloadHtml" type="button" title="Baixar arquivo HTML atualizado"
+                    class="flex-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] sm:text-[10.5px] font-bold text-slate-200 flex items-center justify-center gap-1 whitespace-nowrap">
+                <i data-lucide="file-code" class="w-3 h-3 shrink-0"></i>
+                <span>HTML</span>
+            </button>
+
+            <div class="flex-1 flex items-center gap-1">
+                <button id="btnThemeToggle" type="button" title="Alternar Tema Claro / Escuro"
+                        class="p-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 shrink-0">
+                    <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+                </button>
+
+                <button id="btnPrint" type="button" title="Imprimir painel em 1 folha A4 Paisagem"
+                        class="flex-1 px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[10px] sm:text-[10.5px] font-extrabold text-white flex items-center justify-center gap-1 whitespace-nowrap">
+                    <i data-lucide="printer" class="w-3 h-3 shrink-0"></i>
+                    <span>Imprimir</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 p-2 sm:p-2.5 flex flex-col gap-2 sm:gap-2.5 min-h-0 overflow-y-auto lg:overflow-hidden">
+
+        <!-- LINHA SUPERIOR: 6 CARDS KPI -->
+        <div class="grid grid-cols-3 md:grid-cols-6 xl:grid-cols-12 gap-1.5 sm:gap-2 shrink-0">
+
+            <!-- CARD 1: DUPLO SEMÁFORO (HORA ATUAL + ACUMULADO) -->
+            <div class="col-span-3 md:col-span-3 xl:col-span-4 bg-[#1e293b] border border-slate-700 rounded-xl p-2 sm:p-2.5 grid grid-cols-2 gap-2 items-center">
+                <!-- Hora Atual -->
+                <div class="flex items-center gap-2 border-r border-slate-700/80 pr-2">
+                    <div class="bg-slate-950 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1.5 shrink-0">
+                        <div id="hourRed" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-off transition-all"></div>
+                        <div id="hourYellow" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-off transition-all"></div>
+                        <div id="hourGreen" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-green transition-all"></div>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[9px] sm:text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400">Hora Atual</span>
+                        <div id="hourPctText" class="font-mono text-lg sm:text-xl font-black text-emerald-400 leading-tight">100,0%</div>
+                        <span id="hourStatusBadge" class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[8.5px] sm:text-[9px] font-extrabold uppercase text-emerald-300">No Ritmo</span>
+                    </div>
+                </div>
+
+                <!-- Acumulado Turno -->
+                <div class="flex items-center gap-2 pl-1">
+                    <div class="bg-slate-950 border border-slate-700 rounded-lg p-1.5 flex flex-col gap-1.5 shrink-0">
+                        <div id="accRed" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-off transition-all"></div>
+                        <div id="accYellow" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-off transition-all"></div>
+                        <div id="accGreen" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border lens-green transition-all"></div>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[9px] sm:text-[9.5px] font-extrabold uppercase tracking-wider text-sky-400">Acumulado</span>
+                        <div id="accPctText" class="font-mono text-lg sm:text-xl font-black text-emerald-400 leading-tight">100,0%</div>
+                        <div id="accRatioText" class="font-mono text-[10px] sm:text-[10.5px] font-bold text-slate-300 mt-0.5">0/0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD 2: PREV. (META CHEIA) + CICLO ESTEIRA -->
+            <div class="col-span-3 md:col-span-3 xl:col-span-2 bg-[#1e293b] border border-slate-700 rounded-xl p-2 sm:p-2.5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-sky-400">Prev. (Meta)</span>
+                    <div class="flex items-center gap-1">
+                        <label title="Meta por Hora (carros/h)" class="flex items-center gap-0.5 bg-sky-950/70 border border-sky-700/60 rounded px-1 py-0.5 font-mono text-[9.5px] font-bold text-sky-200">
+                            <span>M:</span>
+                            <input id="inputHourGoal" type="number" min="1" max="500" value="63" class="w-8 bg-transparent text-center font-bold text-white focus:outline-none">
+                        </label>
+                        <label title="Ciclo da Esteira (segundos/carro)" class="flex items-center gap-0.5 bg-amber-950/70 border border-amber-700/60 rounded px-1 py-0.5 font-mono text-[9.5px] font-bold text-amber-200">
+                            <span>C:</span>
+                            <input id="inputCycleSec" type="number" min="1" max="600" value="57" class="w-7 bg-transparent text-center font-bold text-white focus:outline-none">
+                            <span>s</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1.5 my-0.5">
+                    <span id="kpiGoalValue" class="font-mono text-xl sm:text-2xl font-black text-sky-400">63</span>
+                    <span class="text-[10px] font-bold text-slate-400">carros</span>
+                </div>
+                <div class="flex items-center justify-between text-[9.5px] font-mono border-t border-slate-700/70 pt-0.5">
+                    <span id="cycleRateText" class="text-amber-300 font-bold">Est: 63,2 c/h</span>
+                    <span id="cycleStatusText" class="text-emerald-400 font-bold">● Equilibrado</span>
+                </div>
+            </div>
+
+            <!-- CARD 3: REAL & PARADAS (DESC + PARADA) COM BOTÕES -1 / +1 E SLIDER -->
+            <div class="col-span-3 md:col-span-3 xl:col-span-3 bg-[#1e293b] border border-slate-700 rounded-xl p-2 flex flex-col justify-between gap-1">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <!-- REAL -->
+                    <div class="flex flex-col">
+                        <label for="inputActual" class="block text-[9px] font-extrabold uppercase text-emerald-400 mb-0.5">Real (c)</label>
+                        <div class="flex items-center gap-0.5">
+                            <button id="btnRealMinus" type="button" class="no-print px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-xs font-black text-rose-300">-1</button>
+                            <input id="inputActual" type="number" min="0" max="500" placeholder="0"
+                                   class="w-full min-w-0 bg-slate-950 border border-emerald-500/50 rounded px-1 py-0.5 font-mono text-base font-black text-white text-center focus:outline-none focus:border-emerald-400">
+                            <button id="btnRealPlus" type="button" class="no-print px-1.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-mono text-xs font-black text-white">+1</button>
+                        </div>
+                        <input id="sliderActual" type="range" min="0" max="80" value="0" class="no-print w-full mt-1 h-1.5 accent-emerald-500 cursor-pointer">
+                    </div>
+
+                    <!-- DESC (M) -->
+                    <div class="flex flex-col">
+                        <label for="inputDescMin" class="block text-[9px] font-extrabold uppercase text-violet-400 mb-0.5" title="Parada Programada (Café/Almoço/Segurança)">Desc (m)</label>
+                        <input id="inputDescMin" type="number" min="0" max="60" placeholder="0"
+                               class="w-full bg-slate-950 border border-violet-500/50 rounded px-1 py-0.5 font-mono text-base font-black text-violet-300 text-center focus:outline-none focus:border-violet-400">
+                        <div class="no-print grid grid-cols-3 gap-0.5 mt-1">
+                            <button type="button" data-desc-preset="10" class="py-0.5 rounded bg-violet-950/80 hover:bg-violet-800 border border-violet-700/60 font-mono text-[8.5px] font-bold text-violet-200">+10</button>
+                            <button type="button" data-desc-preset="30" class="py-0.5 rounded bg-violet-950/80 hover:bg-violet-800 border border-violet-700/60 font-mono text-[8.5px] font-bold text-violet-200">+30</button>
+                            <button type="button" data-desc-preset="60" class="py-0.5 rounded bg-violet-950/80 hover:bg-violet-800 border border-violet-700/60 font-mono text-[8.5px] font-bold text-violet-200">+60</button>
+                        </div>
+                    </div>
+
+                    <!-- PARADA (M) -->
+                    <div class="flex flex-col">
+                        <label for="inputStopMin" class="block text-[9px] font-extrabold uppercase text-amber-400 mb-0.5" title="Parada Não Programada (Regra de 3)">Parada (m)</label>
+                        <input id="inputStopMin" type="number" min="0" max="60" placeholder="0"
+                               class="w-full bg-slate-950 border border-amber-500/50 rounded px-1 py-0.5 font-mono text-base font-black text-amber-300 text-center focus:outline-none focus:border-amber-400">
+                        <div class="no-print grid grid-cols-3 gap-0.5 mt-1">
+                            <button id="btnStopMinus" type="button" class="py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-[8.5px] font-bold text-slate-200">-1</button>
+                            <button id="btnStopPlus" type="button" class="py-0.5 rounded bg-amber-950/80 hover:bg-amber-800 border border-amber-700/60 font-mono text-[8.5px] font-bold text-amber-200">+1</button>
+                            <button id="btnStopPlus5" type="button" class="py-0.5 rounded bg-amber-950/80 hover:bg-amber-800 border border-amber-700/60 font-mono text-[8.5px] font-bold text-amber-200">+5</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-[9.5px] font-mono text-slate-300 pt-0.5 border-t border-slate-700/70">
+                    <span id="stopLossCarsText" class="text-amber-300 font-bold">Parada: 0,0c</span>
+                    <span id="runRateText" class="text-sky-300 font-bold">Rod: 63,0 c/h</span>
+                    <span id="noStopPotentialText" class="text-emerald-300 font-bold">S/Par: 63c</span>
+                </div>
+            </div>
+
+            <!-- CARD 4: SALDO (CARROS) -->
+            <div class="col-span-1 xl:col-span-1 bg-[#1e293b] border border-slate-700 rounded-xl p-2 flex flex-col justify-between">
+                <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase text-slate-400">Saldo (Carros)</span>
+                <div id="kpiDiffCars" class="font-mono text-lg sm:text-xl font-black text-emerald-400">0</div>
+                <div id="kpiAccDiffCars" class="font-mono text-[9px] sm:text-[9.5px] font-bold text-slate-400">Acum: 0c</div>
+            </div>
+
+            <!-- CARD 5: SALDO (%) -->
+            <div class="col-span-1 xl:col-span-1 bg-[#1e293b] border border-slate-700 rounded-xl p-2 flex flex-col justify-between">
+                <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase text-slate-400">Saldo (%)</span>
+                <div id="kpiDiffPct" class="font-mono text-base sm:text-lg font-black text-emerald-400">0,0%</div>
+                <div id="kpiAccDiffPct" class="font-mono text-[9px] sm:text-[9.5px] font-bold text-slate-400">Acum: 0,0%</div>
+            </div>
+
+            <!-- CARD 6: TEMPO (M / H) -->
+            <div class="col-span-1 xl:col-span-1 bg-[#1e293b] border border-slate-700 rounded-xl p-2 flex flex-col justify-between">
+                <span class="text-[8.5px] sm:text-[9px] font-extrabold uppercase text-slate-400">Tempo (m / h)</span>
+                <div id="kpiDiffMin" class="font-mono text-sm sm:text-base font-black text-emerald-400">0,0m</div>
+                <div id="kpiDiffHour" class="font-mono text-[9px] sm:text-[9.5px] font-bold text-slate-300">0,00h</div>
+            </div>
+        </div>
+
+        <!-- ÁREA CENTRAL E INFERIOR: GRÁFICOS À ESQUERDA (8 COLS) + TABELA À DIREITA (4 COLS) -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 min-h-0">
+
+            <!-- COLUNA ESQUERDA: HORA A HORA + META CIRCULAR + PRODUÇÃO DIÁRIA/MENSAL -->
+            <div class="lg:col-span-8 flex flex-col gap-2.5 min-h-0">
+
+                <!-- LINHA DO MEIO: GRÁFICO HORA A HORA + META DO TURNO -->
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2.5 min-h-[210px]">
+
+                    <!-- GRÁFICO HORA A HORA -->
+                    <div class="md:col-span-8 bg-[#1e293b] border border-slate-700 rounded-xl p-2.5 flex flex-col min-h-0">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5 shrink-0">
+                            <div class="flex items-center gap-1.5">
+                                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-sky-400"></i>
+                                <span class="text-[11px] font-black uppercase tracking-wide text-white">Hora a Hora</span>
+                                <span class="text-[9.5px] text-slate-400 hidden sm:inline">(clique na barra p/ justificar)</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-[9.5px] font-bold">
+                                <span class="flex items-center gap-1 text-sky-300"><span class="w-2 h-2 rounded-xs bg-sky-500"></span>Prev</span>
+                                <span class="flex items-center gap-1 text-emerald-300"><span class="w-2 h-2 rounded-xs bg-emerald-500"></span>Real</span>
+                                <span class="flex items-center gap-1 text-amber-300"><span class="w-3 border-t-2 border-dashed border-amber-400"></span>S/Parada</span>
+                            </div>
+                        </div>
+
+                        <!-- Filtros de Faixa -->
+                        <div class="no-print flex flex-wrap items-center gap-1 mb-1.5 shrink-0">
+                            <button type="button" data-filter="all" class="hour-filter-btn px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-extrabold">Todas</button>
+                            <button type="button" data-filter="1h" class="hour-filter-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">1 Hora</button>
+                            <button type="button" data-filter="2h" class="hour-filter-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">2 Horas</button>
+                            <button type="button" data-filter="morning" class="hour-filter-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">06h–11h</button>
+                            <button type="button" data-filter="afternoon" class="hour-filter-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">11h–15h48</button>
+                        </div>
+
+                        <div id="hourlyChartContainer" class="flex-1 w-full min-h-[130px]"></div>
+                    </div>
+
+                    <!-- META DO TURNO (ANEL CIRCULAR GRANDE) -->
+                    <div class="md:col-span-4 bg-[#1e293b] border border-slate-700 rounded-xl p-2.5 flex flex-col justify-between items-center">
+                        <div class="w-full flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase tracking-wide text-white">Meta do Turno</span>
+                            <span id="shiftGoalBadge" class="font-mono text-[10px] font-bold text-sky-300 bg-sky-950/70 border border-sky-700/60 px-1.5 py-0.5 rounded">617c</span>
+                        </div>
+
+                        <div class="relative w-40 h-40 xl:w-44 xl:h-44 flex items-center justify-center my-0.5">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                                <circle id="donutArcBg" cx="60" cy="60" r="50" fill="none" stroke="#0f172a" stroke-width="11"></circle>
+                                <circle id="donutArc" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11"
+                                        stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-linecap="round" class="transition-all duration-300"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span id="donutPctText" class="font-mono text-2xl font-black text-white">0,0%</span>
+                                <span id="donutRatioText" class="font-mono text-[11px] font-bold text-slate-400">0 / 617</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full grid grid-cols-2 gap-1.5 text-center font-mono text-[10px] border-t border-slate-700/80 pt-1.5">
+                            <div class="bg-slate-900/80 rounded p-1">
+                                <span class="block text-[8.5px] uppercase text-slate-400">Faltam</span>
+                                <span id="donutRemainingText" class="font-extrabold text-amber-300">617</span>
+                            </div>
+                            <div class="bg-slate-900/80 rounded p-1">
+                                <span class="block text-[8.5px] uppercase text-slate-400">Paradas</span>
+                                <span id="donutStopsText" class="font-extrabold text-rose-300">0m (0,0c)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LINHA INFERIOR: PRODUÇÃO DIÁRIA / SEMANAL / MENSAL -->
+                <div class="h-[175px] bg-[#1e293b] border border-slate-700 rounded-xl p-2.5 flex flex-col shrink-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1 shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-violet-400"></i>
+                            <span class="text-[11px] font-black uppercase tracking-wide text-white">Produção</span>
+                            <div class="no-print flex items-center gap-1">
+                                <button type="button" data-period="day" class="period-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Dia</button>
+                                <button type="button" data-period="week" class="period-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">Semana</button>
+                                <button type="button" data-period="month" class="period-btn px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-extrabold">Mês</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-[9.5px] font-bold text-slate-300">
+                            <span>Sem: <strong id="weekAvgText" class="font-mono text-sky-300">0c</strong></span>
+                            <span>Mês: <strong id="monthTotalText" class="font-mono text-emerald-300">0c</strong></span>
+                            <span class="hidden sm:inline text-violet-300">(clique no dia p/ abrir histórico)</span>
+                        </div>
+                    </div>
+                    <div id="periodChartContainer" class="flex-1 w-full min-h-0"></div>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: TABELA DO TURNO (06:00 ÀS 15:48) -->
+            <section class="lg:col-span-4 bg-[#1e293b] border border-slate-700 rounded-xl p-2.5 flex flex-col min-h-[280px]">
+                <div class="flex items-center justify-between border-b border-slate-700 pb-1.5 mb-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <i data-lucide="table" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <h2 class="text-[11px] font-black uppercase tracking-wide text-white">Tabela Turno (06:00 às 15:48)</h2>
+                    </div>
+                    <span id="tableSubtitle" class="font-mono text-[9.5px] font-bold text-slate-400">63c/h • 57s</span>
+                </div>
+
+                <div class="flex-1 overflow-y-auto min-h-0">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-slate-900 text-[9.5px] font-extrabold uppercase text-slate-400 border-b border-slate-700">
+                            <tr>
+                                <th class="py-1 px-1.5">Horário</th>
+                                <th class="py-1 px-1 text-center">Prev</th>
+                                <th class="py-1 px-1 text-center">Real</th>
+                                <th class="py-1 px-1 text-center text-violet-400">Desc</th>
+                                <th class="py-1 px-1 text-center text-amber-400">Par</th>
+                                <th class="py-1 px-1 text-right">Saldo</th>
+                                <th class="py-1 px-1 text-right">%</th>
+                                <th class="py-1 px-1 text-center no-print">Obs</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shiftTableBody" class="divide-y divide-slate-800/80 font-mono text-[11px]"></tbody>
+                    </table>
+                </div>
+
+                <!-- Rodapé Totais da Tabela -->
+                <div class="border-t border-slate-700 pt-1.5 mt-1 flex items-center justify-between font-mono text-[10.5px] font-extrabold shrink-0">
+                    <span class="text-slate-400">TOTAL TURNO</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sky-300">P:<span id="tblTotalGoal">617</span></span>
+                        <span class="text-emerald-300">R:<span id="tblTotalActual">0</span></span>
+                        <span class="text-violet-300">D:<span id="tblTotalDesc">0</span>m</span>
+                        <span class="text-amber-300">Par:<span id="tblTotalStop">0</span>m</span>
+                        <span id="tblTotalDiff" class="text-slate-300">0</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL GERENCIAR LINHAS E TRECHOS (BOTÃO LÁPIS) -->
+    <div id="trechosModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs items-center justify-center p-3">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-md w-full p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-sm font-black uppercase text-white flex items-center gap-1.5">
+                    <i data-lucide="pencil" class="w-4 h-4 text-sky-400"></i>
+                    <span>Gerenciar Linhas &amp; Trechos</span>
+                </h3>
+                <button id="btnCloseTrechos" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Renomear Trecho Atual -->
+            <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 flex flex-col gap-1.5">
+                <label class="text-[10px] font-extrabold uppercase text-sky-400">Renomear Trecho Selecionado</label>
+                <div class="flex gap-1.5">
+                    <input id="inputRenameTrecho" type="text" class="flex-1 bg-slate-950 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-sky-400">
+                    <button id="btnSaveRenameTrecho" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">Salvar</button>
+                </div>
+            </div>
+
+            <!-- Adicionar Novo Trecho -->
+            <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 flex flex-col gap-1.5">
+                <label class="text-[10px] font-extrabold uppercase text-emerald-400">Adicionar Nova Linha / Trecho</label>
+                <div class="flex gap-1.5">
+                    <input id="inputNewTrecho" type="text" placeholder="Ex: Linha 2 — Pintura" class="flex-1 bg-slate-950 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+                    <button id="btnAddTrecho" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">Criar</button>
+                </div>
+            </div>
+
+            <!-- Lista de Trechos -->
+            <div class="max-h-48 overflow-y-auto space-y-1 pr-1" id="trechosListContainer"></div>
+        </div>
+    </div>
+
+    <!-- MODAL JUSTIFICATIVA DA HORA (CLIQUE NA BARRA OU TABELA) -->
+    <div id="justModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs items-center justify-center p-3">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-lg w-full p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <div>
+                    <h3 id="justModalTitle" class="text-sm font-black uppercase text-amber-300">Justificativa — 06:00 - 07:00</h3>
+                    <p class="text-[10.5px] text-slate-400">Clique nas tags rápidas ou escreva o motivo da parada/ocorrência</p>
+                </div>
+                <button id="btnCloseJust" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Tags de 1 Clique -->
+            <div id="quickTagsContainer" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Adicionar Novo Motivo Permanente -->
+            <div class="flex gap-1.5">
+                <input id="inputNewQuickTag" type="text" placeholder="Novo motivo rápido permanente..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-sky-400">
+                <button id="btnAddQuickTag" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-[11px] font-extrabold text-white">+ Novo Motivo</button>
+            </div>
+
+            <textarea id="inputJustText" rows="3" placeholder="Descreva o motivo da parada ou ocorrência nesta hora..."
+                      class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-amber-400"></textarea>
+
+            <div class="flex items-center justify-between pt-1">
+                <button id="btnClearJust" type="button" class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800 border border-rose-700/60 text-xs font-bold text-rose-200">Limpar</button>
+                <button id="btnSaveJust" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white shadow">Salvar Justificativa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REGRAS E FÓRMULAS -->
+    <div id="rulesModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs items-center justify-center p-3">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-md w-full p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-sm font-black uppercase text-amber-300">Regras do Semáforo &amp; Fórmulas</h3>
+                <button id="btnCloseRules" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5">
+                    <label class="block text-[10px] font-extrabold uppercase text-emerald-400 mb-1">Verde (No Ritmo ≥ %)</label>
+                    <input id="inputGreenThreshold" type="number" min="50" max="150" value="100" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 font-mono font-bold text-white">
+                </div>
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2.5">
+                    <label class="block text-[10px] font-extrabold uppercase text-amber-400 mb-1">Amarelo (Atenção ≥ %)</label>
+                    <input id="inputYellowThreshold" type="number" min="50" max="150" value="95" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 font-mono font-bold text-white">
+                </div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-[11px] text-slate-300 space-y-1 font-mono">
+                <div>• <strong>Desc(m):</strong> Abate meta (Café/Almoço/Segurança)</div>
+                <div>• <strong>Parada(m):</strong> Regra de 3 → Perda = (Par × 60) ÷ Ciclo</div>
+                <div>• <strong>Takt Time:</strong> Minutos ÷ Meta (60 ÷ 63 = 0,95m)</div>
+            </div>
+            <button id="btnSaveRules" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white">Aplicar Regras</button>
+        </div>
+    </div>
+
+    <!-- MODAL FINALIZAR TURNO -->
+    <div id="finishShiftModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs items-center justify-center p-3">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-md w-full p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+                <h3 class="text-sm font-black uppercase text-rose-300 flex items-center gap-1.5">
+                    <i data-lucide="flag" class="w-4 h-4 text-rose-400"></i>
+                    <span>Finalizar Turno &amp; Gravar Histórico</span>
+                </h3>
+                <button id="btnCloseFinishShift" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                O resultado atual será consolidado no gráfico mensal na data <strong id="finishShiftDateLabel" class="font-mono text-white"></strong>. Escolha se deseja também zerar a tabela para iniciar o próximo turno:
+            </p>
+            <label class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 cursor-pointer">
+                <input id="chkResetAfterFinish" type="checkbox" checked class="accent-emerald-500 w-4 h-4">
+                <span>Zerar apontamentos da tela após gravar o fechamento</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-1">
+                <button id="btnCancelFinishShift" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-300">Cancelar</button>
+                <button id="btnConfirmFinishShift" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white shadow">Gravar Turno no Histórico</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL MANUAL INFOGRÁFICO COMPLETO (100% TEMA CLARO & PRONTO PARA PDF) -->
+    <div id="guideModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-3">
+        <div id="guideModalCard" class="bg-white border border-slate-300 rounded-2xl max-w-5xl w-full max-h-[93vh] p-5 shadow-2xl flex flex-col gap-3 text-slate-800">
+            <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sky-100 border border-sky-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="book-open-check" class="w-5 h-5 text-sky-700"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-black uppercase tracking-wide text-slate-900">Manual Infográfico — Andon Digital (Gestão à Vista &amp; Operação)</h3>
+                        <p class="text-[11px] text-slate-600 font-medium">Mapa visual claro de cada comando, gráfico, semáforo, histórico retroativo, backup e passagem de turno</p>
+                    </div>
+                </div>
+                <div class="no-print flex items-center gap-2">
+                    <button id="btnPrintGuidePdf" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-black text-white flex items-center gap-1.5 shadow">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Imprimir / Salvar Manual em PDF</span>
+                    </button>
+                    <button id="btnCloseGuide" type="button" class="text-slate-500 hover:text-slate-900 p-1 rounded-lg hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="guideModalScroll" class="overflow-y-auto space-y-4 pr-1 text-xs text-slate-700 leading-relaxed bg-white">
+                <!-- BLOCO 1 -->
+                <div class="guide-box bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-2.5 shadow-xs">
+                        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-sky-700 mb-1.5">Ilustração 1 — Barra Superior &amp; Comandos Rápidos</div>
+                        <svg viewBox="0 0 460 150" class="w-full h-auto rounded">
+                            <rect x="2" y="4" width="456" height="44" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+                            <rect x="8" y="12" width="94" height="24" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="1.3"/>
+                            <text x="55" y="27" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">Linha 3 — Final ▾</text>
+                            <rect x="106" y="12" width="22" height="24" rx="4" fill="#0284c7"/>
+                            <text x="117" y="28" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">✎</text>
+                            <rect x="134" y="12" width="68" height="24" rx="4" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.2"/>
+                            <text x="168" y="27" fill="#5b21b6" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">◀ 06/Dez ▶</text>
+                            <rect x="206" y="12" width="54" height="24" rx="4" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2"/>
+                            <text x="233" y="27" fill="#9f1239" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Zerar Dia</text>
+                            <rect x="266" y="12" width="84" height="24" rx="4" fill="#0284c7"/>
+                            <text x="308" y="27" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">06:00 - 07:00 ▾</text>
+                            <rect x="356" y="12" width="96" height="24" rx="4" fill="#be123c"/>
+                            <text x="404" y="27" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">⚑ Finalizar Turno</text>
+
+                            <rect x="2" y="54" width="456" height="38" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+                            <rect x="10" y="61" width="92" height="24" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                            <text x="56" y="76" fill="#92400e" font-size="8.5" font-weight="bold" text-anchor="middle">⚙ Regras/Fórm.</text>
+                            <rect x="108" y="61" width="96" height="24" rx="4" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+                            <text x="156" y="76" fill="#065f46" font-size="8.5" font-weight="bold" text-anchor="middle">💬 Passagem Turno</text>
+                            <rect x="210" y="61" width="76" height="24" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+                            <text x="248" y="76" fill="#1e40af" font-size="8.5" font-weight="bold" text-anchor="middle">⬇ Baixar HTML</text>
+                            <rect x="292" y="61" width="78" height="24" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                            <text x="331" y="76" fill="#78350f" font-size="8.5" font-weight="bold" text-anchor="middle">💾 Salvar Backup</text>
+                            <rect x="376" y="61" width="76" height="24" rx="4" fill="#d1fae5" stroke="#047857" stroke-width="1"/>
+                            <text x="414" y="76" fill="#064e3b" font-size="8.5" font-weight="bold" text-anchor="middle">⬆ Restaurar</text>
+
+                            <circle cx="24" cy="110" r="9" fill="#0284c7"/><text x="24" y="113" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">1</text>
+                            <text x="38" y="113" fill="#1e293b" font-size="9" font-weight="bold" font-family="sans-serif">Lápis (✎): Edita/Cria Trechos</text>
+
+                            <circle cx="24" cy="133" r="9" fill="#7c3aed"/><text x="24" y="136" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">2</text>
+                            <text x="38" y="136" fill="#1e293b" font-size="9" font-weight="bold" font-family="sans-serif">◀ Data ▶ + Zerar Dia: Histórico/Limpar Dia</text>
+
+                            <circle cx="250" cy="110" r="9" fill="#059669"/><text x="250" y="113" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">3</text>
+                            <text x="264" y="113" fill="#1e293b" font-size="9" font-weight="bold" font-family="sans-serif">Faixa Horária &amp; Finalizar Turno</text>
+
+                            <circle cx="250" cy="133" r="9" fill="#d97706"/><text x="250" y="136" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">4</text>
+                            <text x="264" y="136" fill="#1e293b" font-size="9" font-weight="bold" font-family="sans-serif">Backup .JSON &amp; Baixar HTML</text>
+                        </svg>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-1.5">
+                        <h4 class="text-xs font-black uppercase text-sky-800">1. Onde Mudar Linha, Trecho, Data, Hora e Fazer Backup</h4>
+                        <ul class="space-y-1 text-[11.5px] text-slate-700">
+                            <li><strong class="text-sky-800">① Seletor de Linha/Trecho + Botão Lápis (✎):</strong> Escolha entre <em>Linha 3 — Doors, Swivel, Trim, Chassis, Final</em> ou <em>Linha 1</em>. Clicando no <strong>Lápis (✎)</strong> ao lado, você renomeia, adiciona ou exclui qualquer trecho na hora.</li>
+                            <li><strong class="text-violet-800">② Troca de Data (◀ 06/Dez ▶) &amp; Zerar Dia:</strong> Use as setas <strong>◀ / ▶</strong> ou clique na data para abrir o calendário e consultar dias anteriores. O botão <strong>Zerar Dia</strong> limpa <em>apenas</em> o dia aberto na tela, mantendo todo o restante do histórico intacto.</li>
+                            <li><strong class="text-emerald-800">③ Faixa Horária &amp; Finalizar Turno:</strong> Mude a hora pelo seletor azul (ou clicando na tabela). Ao fim da jornada, <strong>Finalizar Turno</strong> consolida o total no gráfico mensal e inicia o próximo turno/dia zerado.</li>
+                            <li><strong class="text-amber-800">④ Salvar / Restaurar Backup (.JSON):</strong> Exporta todos os dados, históricos e motivos para um arquivo <code>.json</code> seguro para restaurar em qualquer atualização ou computador.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- BLOCO 2 -->
+                <div class="guide-box bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-2.5 shadow-xs">
+                        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1.5">Ilustração 2 — Duplo Semáforo, Meta (M), Ciclo (C) &amp; Paradas</div>
+                        <svg viewBox="0 0 460 148" class="w-full h-auto rounded">
+                            <rect x="4" y="6" width="168" height="86" rx="6" fill="#f8fafc" stroke="#10b981" stroke-width="1.5"/>
+                            <rect x="12" y="16" width="18" height="46" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+                            <circle cx="21" cy="25" r="4.5" fill="#cbd5e1"/>
+                            <circle cx="21" cy="39" r="4.5" fill="#cbd5e1"/>
+                            <circle cx="21" cy="53" r="4.5" fill="#10b981"/>
+                            <text x="36" y="26" fill="#475569" font-size="7.5" font-weight="bold">HORA ATUAL</text>
+                            <text x="36" y="43" fill="#047857" font-size="13" font-weight="bold" font-family="monospace">100,0%</text>
+                            <rect x="36" y="49" width="44" height="11" rx="2" fill="#d1fae5"/>
+                            <text x="58" y="57" fill="#065f46" font-size="6.5" font-weight="bold" text-anchor="middle">NO RITMO</text>
+
+                            <line x1="90" y1="14" x2="90" y2="82" stroke="#cbd5e1"/>
+                            <rect x="96" y="16" width="18" height="46" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+                            <circle cx="105" cy="25" r="4.5" fill="#cbd5e1"/>
+                            <circle cx="105" cy="39" r="4.5" fill="#f59e0b"/>
+                            <circle cx="105" cy="53" r="4.5" fill="#cbd5e1"/>
+                            <text x="120" y="26" fill="#0369a1" font-size="7.5" font-weight="bold">ACUMULADO</text>
+                            <text x="120" y="43" fill="#b45309" font-size="13" font-weight="bold" font-family="monospace">96,8%</text>
+                            <text x="120" y="57" fill="#334155" font-size="7.5" font-weight="bold" font-family="monospace">183/189c</text>
+                            <text x="88" y="80" fill="#475569" font-size="7.5" font-weight="bold" text-anchor="middle">🟢 ≥100% | 🟡 95–99% | 🔴 &lt;95%</text>
+
+                            <rect x="180" y="6" width="132" height="86" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+                            <text x="188" y="20" fill="#0369a1" font-size="8" font-weight="bold">PREV. (META)</text>
+                            <rect x="246" y="10" width="28" height="15" rx="3" fill="#e0f2fe" stroke="#0284c7"/>
+                            <text x="260" y="20" fill="#0c4a6e" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">M:63</text>
+                            <rect x="278" y="10" width="28" height="15" rx="3" fill="#fef3c7" stroke="#d97706"/>
+                            <text x="292" y="20" fill="#78350f" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">C:57s</text>
+                            <text x="188" y="54" fill="#0284c7" font-size="22" font-weight="bold" font-family="monospace">63</text>
+                            <text x="218" y="54" fill="#475569" font-size="8" font-weight="bold">carros</text>
+                            <text x="188" y="72" fill="#92400e" font-size="8" font-weight="bold" font-family="monospace">Est: 3600÷57 = 63,2c/h</text>
+                            <text x="188" y="84" fill="#047857" font-size="7.5" font-weight="bold">● Equilibrado</text>
+
+                            <rect x="320" y="6" width="136" height="86" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+                            <text x="328" y="20" fill="#047857" font-size="8" font-weight="bold">REAL &amp; PARADAS</text>
+                            <rect x="328" y="30" width="38" height="28" rx="4" fill="#ffffff" stroke="#059669" stroke-width="1.3"/>
+                            <text x="347" y="48" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle" font-family="monospace">58</text>
+                            <rect x="372" y="30" width="36" height="28" rx="4" fill="#f5f3ff" stroke="#7c3aed"/>
+                            <text x="390" y="40" fill="#5b21b6" font-size="6.5" font-weight="bold" text-anchor="middle">DESC(m)</text>
+                            <text x="390" y="52" fill="#4c1d95" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">10</text>
+                            <rect x="414" y="30" width="36" height="28" rx="4" fill="#fef3c7" stroke="#d97706"/>
+                            <text x="432" y="40" fill="#92400e" font-size="6.5" font-weight="bold" text-anchor="middle">PAR(m)</text>
+                            <text x="432" y="52" fill="#78350f" font-size="10" font-weight="bold" text-anchor="middle" font-family="monospace">5</text>
+                            <text x="388" y="74" fill="#334155" font-size="7.5" font-weight="bold" text-anchor="middle">Desc = Abate Meta (Café)</text>
+                            <text x="388" y="85" fill="#92400e" font-size="7.5" font-weight="bold" text-anchor="middle">Par = Regra de 3 (Perda)</text>
+
+                            <rect x="4" y="100" width="452" height="42" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+                            <text x="14" y="116" fill="#0369a1" font-size="8.5" font-weight="bold" font-family="monospace">• Takt Time = Minutos ÷ Meta (60 ÷ 63 = 0,95 min/carro)</text>
+                            <text x="14" y="132" fill="#92400e" font-size="8.5" font-weight="bold" font-family="monospace">• Perda Parada = (Parada(m) × 60) ÷ Ciclo(seg) | Saldo Tempo = Saldo × Takt</text>
+                        </svg>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-1.5">
+                        <h4 class="text-xs font-black uppercase text-emerald-800">2. Duplo Semáforo, Ciclo da Esteira &amp; Regra de Três</h4>
+                        <ul class="space-y-1 text-[11.5px] text-slate-700">
+                            <li><strong class="text-emerald-800">Duplo Semáforo (Hora × Acumulado):</strong> O primeiro vigia a hora atual; o segundo vigia o acumulado desde as 06:00 para impedir que uma hora boa mascare atrasos anteriores.</li>
+                            <li><strong class="text-amber-800">Meta (M) e Ciclo da Esteira (C em segundos):</strong> Informe a meta (<span class="font-mono font-bold">63</span>) e os segundos regulados na esteira (<span class="font-mono font-bold">57s</span>). O painel calcula <code>3600 ÷ 57 = 63,2 c/h</code> e avisa se a linha está <em>Equilibrada</em>, <em>Lenta (Enche Acúmulo)</em> ou <em>Rápida (Puxa Acúmulo)</em>.</li>
+                            <li><strong class="text-violet-800">Desc(m) vs. Parada(m):</strong> <strong>Desc(m)</strong> é parada programada (Café 10m, Almoço 60m, Segurança 30m) e abate a meta proporcionalmente. <strong>Parada(m)</strong> é anomalia não planejada: mantém a meta cheia e calcula pela <strong>Regra de Três</strong> quantos carros foram perdidos e qual seria o potencial sem parada.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- BLOCO 3 -->
+                <div class="guide-box bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-2.5 shadow-xs">
+                        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">Ilustração 3 — Gráfico Hora a Hora &amp; Justificativa de 1 Clique</div>
+                        <svg viewBox="0 0 460 150" class="w-full h-auto rounded">
+                            <rect x="4" y="6" width="236" height="138" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+                            <text x="14" y="21" fill="#0f172a" font-size="8.5" font-weight="bold">HORA A HORA (Clique na barra)</text>
+                            <line x1="24" y1="122" x2="228" y2="122" stroke="#94a3b8"/>
+                            <rect x="32" y="40" width="14" height="82" rx="2" fill="#0284c7"/>
+                            <rect x="48" y="40" width="14" height="82" rx="2" fill="#10b981"/>
+                            <text x="47" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">06h</text>
+                            <rect x="76" y="40" width="14" height="82" rx="2" fill="#0284c7"/>
+                            <rect x="92" y="56" width="14" height="66" rx="2" fill="#e11d48"/>
+                            <line x1="90" y1="43" x2="108" y2="43" stroke="#d97706" stroke-width="2.2" stroke-dasharray="3,2"/>
+                            <circle cx="91" cy="30" r="4" fill="#f59e0b"/>
+                            <text x="91" y="134" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">07h</text>
+                            <rect x="120" y="40" width="14" height="82" rx="2" fill="#0284c7"/>
+                            <rect x="136" y="44" width="14" height="78" rx="2" fill="#f59e0b"/>
+                            <text x="135" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">08h</text>
+                            <rect x="164" y="40" width="14" height="82" rx="2" fill="#0284c7"/>
+                            <rect x="180" y="38" width="14" height="84" rx="2" fill="#10b981"/>
+                            <text x="179" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">09h</text>
+
+                            <path d="M 108 63 L 246 63" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2"/>
+                            <polygon points="246,63 239,59 239,67" fill="#d97706"/>
+
+                            <rect x="248" y="6" width="208" height="138" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4"/>
+                            <text x="258" y="21" fill="#92400e" font-size="8.5" font-weight="bold">JUSTIFICATIVA — 07:00 - 08:00</text>
+                            <rect x="258" y="29" width="84" height="16" rx="3" fill="#fef3c7" stroke="#d97706"/>
+                            <text x="300" y="40" fill="#78350f" font-size="7.5" font-weight="bold" text-anchor="middle">+ Falta de Peça</text>
+                            <rect x="346" y="29" width="100" height="16" rx="3" fill="#f5f3ff" stroke="#7c3aed"/>
+                            <text x="396" y="40" fill="#5b21b6" font-size="7.5" font-weight="bold" text-anchor="middle">+ Café (10m)</text>
+                            <rect x="258" y="50" width="96" height="16" rx="3" fill="#0284c7"/>
+                            <text x="306" y="61" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">+ Novo Motivo</text>
+                            <rect x="258" y="72" width="188" height="42" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+                            <text x="264" y="86" fill="#0f172a" font-size="7.5" font-weight="bold">Parou 6m por falta de porta LD</text>
+                            <text x="264" y="99" fill="#475569" font-size="7.5">no Swivel + acúmulo cheio.</text>
+                            <rect x="346" y="120" width="100" height="18" rx="4" fill="#059669"/>
+                            <text x="396" y="132" fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle">Salvar Justificativa</text>
+                        </svg>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-1.5">
+                        <h4 class="text-xs font-black uppercase text-amber-800">3. Gráfico Hora a Hora, Linha Sem Parada &amp; Motivos de 1 Clique</h4>
+                        <ul class="space-y-1 text-[11.5px] text-slate-700">
+                            <li><strong class="text-sky-800">Barras Previsto × Real:</strong> A barra azul mostra a meta da hora e a barra colorida mostra o real (Verde = meta batida, Amarelo = atenção, Vermelho = perda).</li>
+                            <li><strong class="text-amber-800">Linha Tracejada (S/Parada):</strong> Quando você informa minutos de parada, o gráfico desenha uma linha tracejada acima da barra mostrando onde a produção teria chegado sem aquela parada.</li>
+                            <li><strong class="text-amber-900">Clique na Barra ou Lápis (✎) da Tabela:</strong> Abre a janela de <strong>Justificativa da Hora</strong>. Use as tags prontas de 1 clique ou cadastre suas próprias tags permanentes em <strong>+ Novo Motivo</strong>. Toda hora com justificativa ganha um ponto dourado no gráfico e vai direto para a mensagem do WhatsApp!</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- BLOCO 4 -->
+                <div class="guide-box bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-6 bg-white border border-slate-300 rounded-xl p-2.5 shadow-xs">
+                        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-violet-700 mb-1.5">Ilustração 4 — Histórico Mensal Clicável &amp; Passagem WhatsApp</div>
+                        <svg viewBox="0 0 460 150" class="w-full h-auto rounded">
+                            <rect x="4" y="6" width="224" height="138" rx="6" fill="#f8fafc" stroke="#8b5cf6" stroke-width="1.2"/>
+                            <text x="14" y="21" fill="#5b21b6" font-size="8.5" font-weight="bold">PRODUÇÃO MÊS (Clique no Dia)</text>
+                            <line x1="16" y1="44" x2="216" y2="44" stroke="#0284c7" stroke-dasharray="3,2"/>
+                            <rect x="22" y="42" width="22" height="80" rx="2" fill="#10b981"/>
+                            <text x="33" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">03</text>
+                            <rect x="54" y="52" width="22" height="70" rx="2" fill="#06b6d4" stroke="#0f172a" stroke-width="1.4"/>
+                            <text x="65" y="134" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">04</text>
+                            <rect x="86" y="40" width="22" height="82" rx="2" fill="#0284c7"/>
+                            <text x="97" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">05</text>
+                            <rect x="118" y="64" width="22" height="58" rx="2" fill="#e11d48"/>
+                            <text x="129" y="134" fill="#475569" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">06</text>
+                            <text x="116" y="143" fill="#5b21b6" font-size="7" font-weight="bold" text-anchor="middle">Clicar no dia puxa todo o histórico!</text>
+
+                            <rect x="236" y="6" width="220" height="138" rx="6" fill="#f8fafc" stroke="#059669" stroke-width="1.3"/>
+                            <text x="246" y="21" fill="#065f46" font-size="8.5" font-weight="bold">💬 PASSAGEM DE TURNO (WHATSAPP)</text>
+                            <rect x="246" y="27" width="200" height="22" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                            <circle cx="256" cy="38" r="4" fill="#10b981"/>
+                            <text x="265" y="41" fill="#065f46" font-size="7.5" font-weight="bold">🟢 &gt;15v</text>
+                            <circle cx="312" cy="38" r="4" fill="#f59e0b"/>
+                            <text x="321" y="41" fill="#92400e" font-size="7.5" font-weight="bold">🟡 10-15v</text>
+                            <circle cx="382" cy="38" r="4" fill="#e11d48"/>
+                            <text x="391" y="41" fill="#9f1239" font-size="7.5" font-weight="bold">🔴 &lt;10v</text>
+
+                            <rect x="246" y="54" width="200" height="64" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+                            <text x="252" y="66" fill="#0f172a" font-size="7" font-weight="bold" font-family="monospace">📋 PASSAGEM TURNO — Linha 3 Final</text>
+                            <text x="252" y="77" fill="#047857" font-size="7" font-weight="bold" font-family="monospace">• Prev: 617 | Real: 612 (-5c)</text>
+                            <text x="252" y="88" fill="#92400e" font-size="7" font-weight="bold" font-family="monospace">• Acúmulo: 18 vagas livres (🟢)</text>
+                            <text x="252" y="99" fill="#be123c" font-size="7" font-weight="bold" font-family="monospace">⚠️ 07h-08h (Par 6m): Falta Peça</text>
+                            <text x="252" y="110" fill="#475569" font-size="7" font-family="monospace">📝 Sem pendências na linha.</text>
+
+                            <rect x="246" y="123" width="94" height="17" rx="4" fill="#7c3aed"/>
+                            <text x="293" y="134" fill="#fff" font-size="7.5" font-weight="bold" text-anchor="middle">Salvar na Agenda</text>
+                            <rect x="346" y="123" width="100" height="17" rx="4" fill="#059669"/>
+                            <text x="396" y="134" fill="#fff" font-size="7.5" font-weight="bold" text-anchor="middle">Copiar WhatsApp</text>
+                        </svg>
+                    </div>
+
+                    <div class="lg:col-span-6 space-y-1.5">
+                        <h4 class="text-xs font-black uppercase text-violet-800">4. Histórico Mensal Retroativo &amp; Passagem de Turno (WhatsApp)</h4>
+                        <ul class="space-y-1 text-[11.5px] text-slate-700">
+                            <li><strong class="text-violet-800">Gráfico Produção (Dia / Semana / Mês):</strong> Mostra todas as barras do mês com a linha de meta diária. <strong>Clicando direto na barra de qualquer dia anterior</strong> (ou pelas setas <code>◀ Data ▶</code>), o sistema carrega imediatamente todos os gráficos, semáforos, tabela e motivos daquela data.</li>
+                            <li><strong class="text-emerald-800">Passagem de Turno Automática:</strong> Ao clicar em <strong>Passagem Turno</strong>, o sistema já monta o boletim completo para WhatsApp com Previsto, Real, Saldo, Paradas e <strong>todas as ocorrências justificadas hora a hora</strong>.</li>
+                            <li><strong class="text-amber-800">Semáforo do Acúmulo &amp; Agenda:</strong> Informe quantas vagas livres existem no trecho (<strong>🟢 &gt; 15 vagas</strong> Tranquilo | <strong>🟡 10 a 15</strong> Atenção | <strong>🔴 &lt; 10</strong> Crítico). Ao copiar, a passagem fica gravada na <strong>Agenda</strong> do sistema para auditoria futura.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PASSAGEM DE TURNO (WHATSAPP) + AGENDA -->
+    <div id="shiftPassModal" style="display: none;" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs items-center justify-center p-3">
+        <div class="bg-[#1e293b] border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[92vh] p-4 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-2 shrink-0">
+                <h3 class="text-sm font-black uppercase text-emerald-300 flex items-center gap-1.5">
+                    <i data-lucide="message-square" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Passagem de Turno (WhatsApp) &amp; Agenda</span>
+                </h3>
+                <button id="btnCloseShiftPass" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs shrink-0">
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2">
+                    <label class="block text-[9.5px] font-extrabold uppercase text-slate-400 mb-1">Líder / Operador</label>
+                    <input id="inputPassLeader" type="text" placeholder="Seu nome..." class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white focus:outline-none">
+                </div>
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2">
+                    <label class="block text-[9.5px] font-extrabold uppercase text-amber-300 mb-1">Vagas Livres no Acúmulo</label>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputAccumVacancies" type="number" min="0" max="200" value="18" class="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-1 font-mono font-bold text-white text-center focus:outline-none">
+                        <span id="accumVacancyBadge" class="text-[10px] font-extrabold text-emerald-400">🟢 Tranquilo</span>
+                    </div>
+                </div>
+                <div class="bg-slate-900 border border-slate-700 rounded-xl p-2">
+                    <label class="block text-[9.5px] font-extrabold uppercase text-sky-300 mb-1">Recado / Pendência</label>
+                    <input id="inputPassNote" type="text" placeholder="Ex: Atenção parafuso LD..." class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-3 min-h-0">
+                <div class="md:col-span-7 flex flex-col gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase text-slate-400">Prévia da Mensagem WhatsApp (com Ocorrências)</span>
+                    <textarea id="passPreviewText" rows="11" class="w-full flex-1 bg-slate-950 border border-slate-700 rounded-xl p-2.5 font-mono text-[11px] text-emerald-200 focus:outline-none"></textarea>
+                </div>
+                <div class="md:col-span-5 flex flex-col gap-1.5">
+                    <span class="text-[10px] font-extrabold uppercase text-violet-300">Agenda de Passagens Salvas</span>
+                    <div id="passAgendaList" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2 overflow-y-auto space-y-1.5 text-[10.5px]"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 shrink-0">
+                <button id="btnSavePassAgenda" type="button" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-extrabold text-white">Salvar na Agenda</button>
+                <button id="btnCopyWhatsapp" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white shadow flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>Copiar para WhatsApp</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE FEEDBACK -->
+    <div id="toastBox" class="fixed bottom-4 right-4 z-[60] hidden bg-slate-900 border border-emerald-500 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-extrabold items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toastText">Salvo com sucesso!</span>
+    </div>
+
+    <!-- EMBEDDED STATE PARA DOWNLOAD HTML -->
+    <script id="embeddedState" type="application/json">null</script>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'andon_digital_v4_state';
+            const TIME_SLOTS = [
+                { id: 0, label: '06:00 - 07:00', short: '06h', mins: 60 },
+                { id: 1, label: '07:00 - 08:00', short: '07h', mins: 60 },
+                { id: 2, label: '08:00 - 09:00', short: '08h', mins: 60 },
+                { id: 3, label: '09:00 - 10:00', short: '09h', mins: 60 },
+                { id: 4, label: '10:00 - 11:00', short: '10h', mins: 60 },
+                { id: 5, label: '11:00 - 12:00', short: '11h', mins: 60 },
+                { id: 6, label: '12:00 - 13:00', short: '12h', mins: 60 },
+                { id: 7, label: '13:00 - 14:00', short: '13h', mins: 60 },
+                { id: 8, label: '14:00 - 15:00', short: '14h', mins: 60 },
+                { id: 9, label: '15:00 - 15:48', short: '15h', mins: 48 }
+            ];
+
+            const DEFAULT_TRECHOS = [
+                'Linha 3 — Doors',
+                'Linha 3 — Swivel',
+                'Linha 3 — Trim',
+                'Linha 3 — Chassis',
+                'Linha 3 — Final',
+                'Linha 1 — Doors',
+                'Linha 1 — Swivel',
+                'Linha 1 — Trim',
+                'Linha 1 — Chassis',
+                'Linha 1 — Final'
+            ];
+
+            const DEFAULT_QUICK_TAGS = [
+                'Falta de Peça',
+                'Parada Manutenção',
+                'Parada Qualidade',
+                'Acúmulo Cheio',
+                'Café (10m)',
+                'Almoço (60m)',
+                'DDS / Segurança (30m)',
+                'Setup / Troca Modelo'
+            ];
+
+            function getTodayISO() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function createEmptySlots() {
+                return TIME_SLOTS.map(() => ({ actual: null, descMin: 0, stopMin: 0, note: '' }));
+            }
+
+            let state = {
+                trechos: [...DEFAULT_TRECHOS],
+                activeTrecho: 'Linha 3 — Final',
+                activeDate: getTodayISO(),
+                activeSlot: 0,
+                hourGoal: 63,
+                cycleSec: 57,
+                greenThreshold: 100,
+                yellowThreshold: 95,
+                hourFilter: 'all',
+                periodFilter: 'month',
+                theme: 'dark',
+                quickTags: [...DEFAULT_QUICK_TAGS],
+                records: {},
+                monthlyTotals: {},
+                agenda: []
+            };
+
+            let editingJustSlot = 0;
+
+            function normalizeTrechoNames(list) {
+                return list.map(name =>
+                    name.replace('Linha 3 — Fanuc', 'Linha 3 — Final')
+                        .replace('Linha 1 — Fanuc', 'Linha 1 — Final')
+                );
+            }
+
+            function loadState() {
+                try {
+                    const embeddedEl = document.getElementById('embeddedState');
+                    if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+                        const parsedEmb = JSON.parse(embeddedEl.textContent);
+                        if (parsedEmb && typeof parsedEmb === 'object') {
+                            state = { ...state, ...parsedEmb };
+                        }
+                    }
+                } catch (e) {}
+
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        state = { ...state, ...parsed };
+                    }
+                } catch (e) {}
+
+                if (!Array.isArray(state.trechos) || state.trechos.length === 0) {
+                    state.trechos = [...DEFAULT_TRECHOS];
+                }
+                state.trechos = normalizeTrechoNames(state.trechos);
+                state.activeTrecho = state.activeTrecho
+                    .replace('Linha 3 — Fanuc', 'Linha 3 — Final')
+                    .replace('Linha 1 — Fanuc', 'Linha 1 — Final');
+                if (!state.trechos.includes(state.activeTrecho)) {
+                    state.activeTrecho = state.trechos[0];
+                }
+                if (!state.activeDate) state.activeDate = getTodayISO();
+                if (!Array.isArray(state.quickTags) || state.quickTags.length === 0) {
+                    state.quickTags = [...DEFAULT_QUICK_TAGS];
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+                try {
+                    window.name = STORAGE_KEY + ':' + JSON.stringify(state);
+                } catch (e) {}
+            }
+
+            function getRecordKey(trecho = state.activeTrecho, date = state.activeDate) {
+                return `${trecho}__${date}`;
+            }
+
+            function getCurrentDayRecord() {
+                const key = getRecordKey();
+                if (!state.records[key] || !Array.isArray(state.records[key].slots) || state.records[key].slots.length !== 10) {
+                    state.records[key] = { slots: createEmptySlots() };
+                }
+                return state.records[key];
+            }
+
+            function showToast(msg) {
+                const box = document.getElementById('toastBox');
+                const txt = document.getElementById('toastText');
+                txt.textContent = msg;
+                box.classList.remove('hidden');
+                box.classList.add('flex');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => {
+                    box.classList.add('hidden');
+                    box.classList.remove('flex');
+                }, 2600);
+            }
+
+            function formatBR(num, dec = 1) {
+                return Number(num).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+            }
+
+            function getSlotExpected(slotIdx, descMin = 0) {
+                const baseMins = TIME_SLOTS[slotIdx].mins;
+                const effMins = Math.max(0, baseMins - (Number(descMin) || 0));
+                return Math.round((state.hourGoal * effMins) / 60);
+            }
+
+            function getTrafficColor(pct) {
+                if (pct >= state.greenThreshold) return 'green';
+                if (pct >= state.yellowThreshold) return 'yellow';
+                return 'red';
+            }
+
+            function applyTrafficLights(prefix, pct) {
+                const color = getTrafficColor(pct);
+                ['Red', 'Yellow', 'Green'].forEach(c => {
+                    const el = document.getElementById(prefix + c);
+                    if (!el) return;
+                    el.className = 'w-4 h-4 rounded-full border transition-all ' +
+                        (c.toLowerCase() === color ? `lens-${color}` : 'lens-off');
+                });
+                return color;
+            }
+
+            function renderTrechosSelect() {
+                const sel = document.getElementById('trechoSelect');
+                sel.innerHTML = state.trechos.map(t =>
+                    `<option value="${t}" ${t === state.activeTrecho ? 'selected' : ''}>${t}</option>`
+                ).join('');
+            }
+
+            function renderSlotSelect() {
+                const sel = document.getElementById('slotSelect');
+                sel.innerHTML = TIME_SLOTS.map(s =>
+                    `<option value="${s.id}" ${s.id === state.activeSlot ? 'selected' : ''}>${s.label} (${s.mins}m)</option>`
+                ).join('');
+            }
+
+            function syncDayTotalToMonthly() {
+                const rec = getCurrentDayRecord();
+                const totalReal = rec.slots.reduce((acc, s) => acc + (s.actual !== null ? Number(s.actual) : 0), 0);
+                const key = getRecordKey();
+                if (totalReal > 0) {
+                    state.monthlyTotals[key] = totalReal;
+                }
+            }
+
+            function renderAll() {
+                const rec = getCurrentDayRecord();
+                const slots = rec.slots;
+                const cur = slots[state.activeSlot];
+
+                document.getElementById('activeDatePicker').value = state.activeDate;
+                document.getElementById('inputHourGoal').value = state.hourGoal;
+                document.getElementById('inputCycleSec').value = state.cycleSec;
+                document.getElementById('inputActual').value = cur.actual !== null ? cur.actual : '';
+                const sliderEl = document.getElementById('sliderActual');
+                if (sliderEl) {
+                    sliderEl.max = Math.max(80, state.hourGoal + 15);
+                    sliderEl.value = cur.actual !== null ? cur.actual : 0;
+                }
+                document.getElementById('inputDescMin').value = cur.descMin || '';
+                document.getElementById('inputStopMin').value = cur.stopMin || '';
+
+                const estPerHour = state.cycleSec > 0 ? (3600 / state.cycleSec) : 0;
+                document.getElementById('cycleRateText').textContent = `Est: ${formatBR(estPerHour, 1)} c/h`;
+                const cycleStatusEl = document.getElementById('cycleStatusText');
+                if (Math.abs(estPerHour - state.hourGoal) <= 1.5) {
+                    cycleStatusEl.textContent = '● Equilibrado';
+                    cycleStatusEl.className = 'text-emerald-400 font-bold';
+                } else if (estPerHour < state.hourGoal) {
+                    cycleStatusEl.textContent = '▼ Enche Acúmulo';
+                    cycleStatusEl.className = 'text-amber-400 font-bold';
+                } else {
+                    cycleStatusEl.textContent = '▲ Puxa Acúmulo';
+                    cycleStatusEl.className = 'text-sky-400 font-bold';
+                }
+
+                const curGoal = getSlotExpected(state.activeSlot, cur.descMin);
+                const curActual = cur.actual !== null ? Number(cur.actual) : 0;
+                const curHasInput = cur.actual !== null;
+                const curDiff = curHasInput ? (curActual - curGoal) : 0;
+                const curPct = curGoal > 0 ? (curHasInput ? (curActual / curGoal) * 100 : 100) : 100;
+
+                document.getElementById('kpiGoalValue').textContent = curGoal;
+                const hColor = applyTrafficLights('hour', curPct);
+                const hourPctEl = document.getElementById('hourPctText');
+                const hourBadgeEl = document.getElementById('hourStatusBadge');
+                hourPctEl.textContent = `${formatBR(curPct, 1)}%`;
+
+                if (hColor === 'green') {
+                    hourPctEl.className = 'font-mono text-xl font-black text-emerald-400 leading-tight';
+                    hourBadgeEl.textContent = 'No Ritmo';
+                    hourBadgeEl.className = 'inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[9px] font-extrabold uppercase text-emerald-300';
+                } else if (hColor === 'yellow') {
+                    hourPctEl.className = 'font-mono text-xl font-black text-amber-400 leading-tight';
+                    hourBadgeEl.textContent = 'Atenção';
+                    hourBadgeEl.className = 'inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-extrabold uppercase text-amber-300';
+                } else {
+                    hourPctEl.className = 'font-mono text-xl font-black text-rose-400 leading-tight';
+                    hourBadgeEl.textContent = 'Perda Hora';
+                    hourBadgeEl.className = 'inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[9px] font-extrabold uppercase text-rose-300';
+                }
+
+                const stopMin = Number(cur.stopMin) || 0;
+                const effSlotMins = Math.max(1, TIME_SLOTS[state.activeSlot].mins - (Number(cur.descMin) || 0));
+                const workedMins = Math.max(1, effSlotMins - stopMin);
+                const stopLossCars = state.cycleSec > 0 ? ((stopMin * 60) / state.cycleSec) : ((curGoal * stopMin) / effSlotMins);
+                const runRate = (curActual / workedMins) * 60;
+                const noStopPot = Math.round(curActual + stopLossCars);
+
+                document.getElementById('stopLossCarsText').textContent = `Parada: -${formatBR(stopLossCars, 1)}c`;
+                document.getElementById('runRateText').textContent = `Rod: ${formatBR(runRate, 1)} c/h`;
+                document.getElementById('noStopPotentialText').textContent = `S/Par: ${noStopPot}c`;
+
+                let lastFilledIdx = -1;
+                slots.forEach((s, i) => { if (s.actual !== null) lastFilledIdx = i; });
+                const accEndIdx = Math.max(state.activeSlot, lastFilledIdx);
+
+                let accGoal = 0;
+                let accActual = 0;
+                let anyFilled = false;
+                for (let i = 0; i <= accEndIdx; i++) {
+                    const g = getSlotExpected(i, slots[i].descMin);
+                    if (slots[i].actual !== null) {
+                        accGoal += g;
+                        accActual += Number(slots[i].actual);
+                        anyFilled = true;
+                    }
+                }
+                const accPct = (anyFilled && accGoal > 0) ? (accActual / accGoal) * 100 : 100;
+                const accDiff = anyFilled ? (accActual - accGoal) : 0;
+
+                const aColor = applyTrafficLights('acc', accPct);
+                const accPctEl = document.getElementById('accPctText');
+                accPctEl.textContent = `${formatBR(accPct, 1)}%`;
+                accPctEl.className = 'font-mono text-xl font-black leading-tight ' +
+                    (aColor === 'green' ? 'text-emerald-400' : aColor === 'yellow' ? 'text-amber-400' : 'text-rose-400');
+                document.getElementById('accRatioText').textContent = `${accActual}/${accGoal}`;
+
+                const taktMin = state.hourGoal > 0 ? (60 / state.hourGoal) : 0.95;
+                const diffMin = curDiff * taktMin;
+                const diffHour = diffMin / 60;
+                const diffPct = curGoal > 0 ? (curDiff / curGoal) * 100 : 0;
+                const accDiffPct = accGoal > 0 ? (accDiff / accGoal) * 100 : 0;
+
+                const diffClass = curDiff >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                const diffSign = curDiff > 0 ? '+' : '';
+
+                const kpiDiffCars = document.getElementById('kpiDiffCars');
+                kpiDiffCars.textContent = `${diffSign}${curDiff}`;
+                kpiDiffCars.className = `font-mono text-xl font-black ${diffClass}`;
+                document.getElementById('kpiAccDiffCars').textContent = `Acum: ${accDiff > 0 ? '+' : ''}${accDiff}c`;
+
+                const kpiDiffPct = document.getElementById('kpiDiffPct');
+                kpiDiffPct.textContent = `${diffSign}${formatBR(diffPct, 1)}%`;
+                kpiDiffPct.className = `font-mono text-lg font-black ${diffClass}`;
+                document.getElementById('kpiAccDiffPct').textContent = `Acum: ${accDiffPct > 0 ? '+' : ''}${formatBR(accDiffPct, 1)}%`;
+
+                const kpiDiffMin = document.getElementById('kpiDiffMin');
+                kpiDiffMin.textContent = `${diffSign}${formatBR(diffMin, 1)}m`;
+                kpiDiffMin.className = `font-mono text-base font-black ${diffClass}`;
+                document.getElementById('kpiDiffHour').textContent = `${diffSign}${formatBR(diffHour, 2)}h`;
+
+                let totalShiftGoal = 0;
+                let totalShiftActual = 0;
+                let totalShiftDesc = 0;
+                let totalShiftStop = 0;
+                slots.forEach((s, i) => {
+                    totalShiftGoal += getSlotExpected(i, s.descMin);
+                    if (s.actual !== null) totalShiftActual += Number(s.actual);
+                    totalShiftDesc += Number(s.descMin) || 0;
+                    totalShiftStop += Number(s.stopMin) || 0;
+                });
+
+                const shiftPct = totalShiftGoal > 0 ? (totalShiftActual / totalShiftGoal) * 100 : 0;
+                const remaining = Math.max(0, totalShiftGoal - totalShiftActual);
+                const totalStopCars = state.cycleSec > 0 ? ((totalShiftStop * 60) / state.cycleSec) : 0;
+
+                document.getElementById('shiftGoalBadge').textContent = `${totalShiftGoal}c`;
+                document.getElementById('donutPctText').textContent = `${formatBR(shiftPct, 1)}%`;
+                document.getElementById('donutRatioText').textContent = `${totalShiftActual} / ${totalShiftGoal}`;
+                document.getElementById('donutRemainingText').textContent = `${remaining}c`;
+                document.getElementById('donutStopsText').textContent = `${totalShiftStop}m (-${formatBR(totalStopCars, 1)}c)`;
+
+                const arc = document.getElementById('donutArc');
+                const circ = 314.16;
+                const clamped = Math.min(100, Math.max(0, shiftPct));
+                arc.style.strokeDashoffset = circ - (circ * clamped) / 100;
+                arc.setAttribute('stroke', shiftPct >= 100 ? '#10b981' : shiftPct >= 80 ? '#0ea5e9' : '#f59e0b');
+
+                renderShiftTable(slots, totalShiftGoal, totalShiftActual, totalShiftDesc, totalShiftStop);
+                renderHourlyChart(slots);
+                renderPeriodChart();
+                saveState();
+            }
+
+            function renderShiftTable(slots, totalGoal, totalActual, totalDesc, totalStop) {
+                const tbody = document.getElementById('shiftTableBody');
+                document.getElementById('tableSubtitle').textContent = `${state.hourGoal}c/h • ${state.cycleSec}s`;
+
+                tbody.innerHTML = slots.map((s, idx) => {
+                    const g = getSlotExpected(idx, s.descMin);
+                    const hasVal = s.actual !== null;
+                    const act = hasVal ? Number(s.actual) : 0;
+                    const diff = hasVal ? (act - g) : 0;
+                    const pct = (hasVal && g > 0) ? (act / g) * 100 : null;
+                    const isSelected = idx === state.activeSlot;
+
+                    let pctColor = 'text-slate-500';
+                    if (pct !== null) {
+                        pctColor = pct >= state.greenThreshold ? 'text-emerald-400' : pct >= state.yellowThreshold ? 'text-amber-400' : 'text-rose-400';
+                    }
+                    const diffColor = !hasVal ? 'text-slate-500' : diff >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                    const hasNote = s.note && s.note.trim().length > 0;
+
+                    return `
+                        <tr data-slot="${idx}" class="cursor-pointer transition-colors ${isSelected ? 'bg-sky-950/60' : 'hover:bg-slate-800/50'}">
+                            <td class="py-1 px-1.5 font-bold ${isSelected ? 'text-sky-300' : 'text-slate-200'}">${TIME_SLOTS[idx].label}</td>
+                            <td class="py-1 px-1 text-center text-sky-300">${g}</td>
+                            <td class="py-1 px-1 text-center">
+                                <input type="number" min="0" max="500" data-tbl-field="actual" data-slot="${idx}" value="${hasVal ? act : ''}" placeholder="-"
+                                       class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-center font-bold text-white focus:outline-none focus:border-emerald-400">
+                            </td>
+                            <td class="py-1 px-1 text-center">
+                                <input type="number" min="0" max="60" data-tbl-field="descMin" data-slot="${idx}" value="${s.descMin || ''}" placeholder="0"
+                                       class="w-9 bg-slate-950 border border-slate-800 rounded px-1 py-0.5 text-center text-violet-300 focus:outline-none focus:border-violet-400">
+                            </td>
+                            <td class="py-1 px-1 text-center">
+                                <input type="number" min="0" max="60" data-tbl-field="stopMin" data-slot="${idx}" value="${s.stopMin || ''}" placeholder="0"
+                                       class="w-9 bg-slate-950 border border-slate-800 rounded px-1 py-0.5 text-center text-amber-300 focus:outline-none focus:border-amber-400">
+                            </td>
+                            <td class="py-1 px-1 text-right font-bold ${diffColor}">${hasVal ? (diff > 0 ? '+' + diff : diff) : '-'}</td>
+                            <td class="py-1 px-1 text-right font-bold ${pctColor}">${pct !== null ? Math.round(pct) + '%' : '-'}</td>
+                            <td class="py-1 px-1 text-center no-print">
+                                <button type="button" data-just-slot="${idx}" title="${hasNote ? s.note : 'Adicionar justificativa'}"
+                                        class="px-1.5 py-0.5 rounded text-[10px] font-bold ${hasNote ? 'bg-amber-500/25 text-amber-300 border border-amber-500/50' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+                                    ✎
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                const totDiff = totalActual - totalGoal;
+                document.getElementById('tblTotalGoal').textContent = totalGoal;
+                document.getElementById('tblTotalActual').textContent = totalActual;
+                document.getElementById('tblTotalDesc').textContent = totalDesc;
+                document.getElementById('tblTotalStop').textContent = totalStop;
+                const totDiffEl = document.getElementById('tblTotalDiff');
+                totDiffEl.textContent = (totDiff > 0 ? '+' : '') + totDiff;
+                totDiffEl.className = totDiff >= 0 ? 'text-emerald-400' : 'text-rose-400';
+            }
+
+            function renderHourlyChart(slots) {
+                const container = document.getElementById('hourlyChartContainer');
+                let indices = TIME_SLOTS.map((_, i) => i);
+
+                if (state.hourFilter === '1h') {
+                    indices = [state.activeSlot];
+                } else if (state.hourFilter === '2h') {
+                    const next = Math.min(9, state.activeSlot + 1);
+                    indices = state.activeSlot === next ? [state.activeSlot] : [state.activeSlot, next];
+                } else if (state.hourFilter === 'morning') {
+                    indices = [0, 1, 2, 3, 4];
+                } else if (state.hourFilter === 'afternoon') {
+                    indices = [5, 6, 7, 8, 9];
+                }
+
+                const maxVal = Math.max(state.hourGoal + 10, 75);
+                const w = 520;
+                const h = 155;
+                const padL = 26;
+                const padB = 22;
+                const padT = 16;
+                const plotW = w - padL - 10;
+                const plotH = h - padT - padB;
+                const step = plotW / indices.length;
+                const barW = Math.min(20, step * 0.34);
+
+                let barsSvg = '';
+                indices.forEach((slotIdx, pos) => {
+                    const s = slots[slotIdx];
+                    const goal = getSlotExpected(slotIdx, s.descMin);
+                    const hasVal = s.actual !== null;
+                    const act = hasVal ? Number(s.actual) : 0;
+                    const stopMin = Number(s.stopMin) || 0;
+                    const stopLoss = state.cycleSec > 0 ? ((stopMin * 60) / state.cycleSec) : 0;
+                    const noStopVal = act + stopLoss;
+
+                    const cx = padL + pos * step + step / 2;
+                    const goalH = (goal / maxVal) * plotH;
+                    const actH = (act / maxVal) * plotH;
+                    const noStopY = padT + plotH - (Math.min(maxVal, noStopVal) / maxVal) * plotH;
+
+                    const pct = (hasVal && goal > 0) ? (act / goal) * 100 : 100;
+                    const actFill = !hasVal ? '#334155' : pct >= state.greenThreshold ? '#10b981' : pct >= state.yellowThreshold ? '#f59e0b' : '#f43f5e';
+                    const hasNote = s.note && s.note.trim().length > 0;
+
+                    barsSvg += `
+                        <g class="cursor-pointer" data-chart-slot="${slotIdx}">
+                            <rect x="${cx - barW - 1}" y="${padT + plotH - goalH}" width="${barW}" height="${goalH}" rx="2" fill="#0284c7" opacity="0.85"></rect>
+                            <rect x="${cx + 1}" y="${padT + plotH - actH}" width="${barW}" height="${Math.max(2, actH)}" rx="2" fill="${actFill}"></rect>
+                            ${hasVal ? `<text x="${cx + 1 + barW / 2}" y="${padT + plotH - actH - 3}" fill="#f8fafc" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">${act}</text>` : ''}
+                            ${(hasVal && stopMin > 0) ? `<line x1="${cx - 1}" y1="${noStopY}" x2="${cx + barW + 3}" y2="${noStopY}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,2"></line>` : ''}
+                            ${hasNote ? `<circle cx="${cx}" cy="8" r="3.5" fill="#fbbf24"></circle>` : ''}
+                            <text x="${cx}" y="${h - 6}" fill="${slotIdx === state.activeSlot ? '#38bdf8' : '#94a3b8'}" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">${TIME_SLOTS[slotIdx].short}</text>
+                        </g>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+                        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"></line>
+                        <line x1="${padL}" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"></line>
+                        <text x="${padL - 4}" y="${padT + 4}" fill="#64748b" font-size="8" text-anchor="end" font-family="monospace">${maxVal}</text>
+                        <text x="${padL - 4}" y="${padT + plotH / 2}" fill="#64748b" font-size="8" text-anchor="end" font-family="monospace">${Math.round(maxVal / 2)}</text>
+                        <text x="${padL - 4}" y="${padT + plotH}" fill="#64748b" font-size="8" text-anchor="end" font-family="monospace">0</text>
+                        ${barsSvg}
+                    </svg>
+                `;
+
+                container.querySelectorAll('[data-chart-slot]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const idx = Number(el.getAttribute('data-chart-slot'));
+                        state.activeSlot = idx;
+                        renderSlotSelect();
+                        renderAll();
+                        openJustificationModal(idx);
+                    });
+                });
+            }
+
+            function renderPeriodChart() {
+                const container = document.getElementById('periodChartContainer');
+                const [yearStr, monthStr] = state.activeDate.split('-');
+                const year = Number(yearStr);
+                const month = Number(monthStr);
+                const daysInMonth = new Date(year, month, 0).getDate();
+                const dailyMeta = state.hourGoal * 9 + Math.round((state.hourGoal * 48) / 60);
+
+                let days = [];
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const iso = `${yearStr}-${monthStr}-${String(d).padStart(2, '0')}`;
+                    const key = getRecordKey(state.activeTrecho, iso);
+                    let val = state.monthlyTotals[key] || 0;
+                    if (state.records[key] && Array.isArray(state.records[key].slots)) {
+                        const sum = state.records[key].slots.reduce((a, s) => a + (s.actual !== null ? Number(s.actual) : 0), 0);
+                        if (sum > 0) val = sum;
+                    }
+                    days.push({ day: String(d).padStart(2, '0'), iso, val });
+                }
+
+                const monthTotal = days.reduce((a, b) => a + b.val, 0);
+                const activeDayNum = Number(state.activeDate.split('-')[2]);
+                const weekSlice = days.slice(Math.max(0, activeDayNum - 7), activeDayNum);
+                const activeWeekDays = weekSlice.filter(d => d.val > 0);
+                const weekAvg = activeWeekDays.length > 0 ? Math.round(activeWeekDays.reduce((a, b) => a + b.val, 0) / activeWeekDays.length) : 0;
+
+                document.getElementById('weekAvgText').textContent = `${weekAvg}c/dia`;
+                document.getElementById('monthTotalText').textContent = `${monthTotal}c`;
+
+                let displayDays = days;
+                if (state.periodFilter === 'day') {
+                    displayDays = days.filter(d => d.iso === state.activeDate);
+                } else if (state.periodFilter === 'week') {
+                    displayDays = weekSlice;
+                }
+
+                const maxVal = Math.max(dailyMeta + 60, ...displayDays.map(d => d.val));
+                const w = 680;
+                const h = 122;
+                const padL = 30;
+                const padB = 18;
+                const padT = 10;
+                const plotW = w - padL - 10;
+                const plotH = h - padT - padB;
+                const step = plotW / Math.max(1, displayDays.length);
+                const barW = Math.min(28, Math.max(8, step * 0.68));
+                const metaY = padT + plotH - (dailyMeta / maxVal) * plotH;
+
+                let bars = '';
+                displayDays.forEach((d, idx) => {
+                    const cx = padL + idx * step + step / 2;
+                    const bh = (d.val / maxVal) * plotH;
+                    const isCurrent = d.iso === state.activeDate;
+                    const fill = d.val === 0 ? '#1e293b' : d.val >= dailyMeta ? '#10b981' : '#0284c7';
+
+                    bars += `
+                        <g class="cursor-pointer" data-day-iso="${d.iso}">
+                            <rect x="${cx - barW / 2}" y="${padT + plotH - Math.max(3, bh)}" width="${barW}" height="${Math.max(3, bh)}" rx="2"
+                                  fill="${fill}" stroke="${isCurrent ? '#38bdf8' : '#334155'}" stroke-width="${isCurrent ? '1.8' : '0.8'}"></rect>
+                            ${d.val > 0 && displayDays.length <= 15 ? `<text x="${cx}" y="${padT + plotH - bh - 3}" fill="#e2e8f0" font-size="8" font-weight="bold" text-anchor="middle" font-family="monospace">${d.val}</text>` : ''}
+                            <text x="${cx}" y="${h - 4}" fill="${isCurrent ? '#38bdf8' : '#94a3b8'}" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">${d.day}</text>
+                        </g>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+                        <line x1="${padL}" y1="${padT + plotH}" x2="${w - 8}" y2="${padT + plotH}" stroke="#334155"></line>
+                        <line x1="${padL}" y1="${metaY}" x2="${w - 8}" y2="${metaY}" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4,3"></line>
+                        <text x="${padL - 4}" y="${metaY + 3}" fill="#38bdf8" font-size="8" font-weight="bold" text-anchor="end" font-family="monospace">${dailyMeta}</text>
+                        ${bars}
+                    </svg>
+                `;
+
+                container.querySelectorAll('[data-day-iso]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        state.activeDate = el.getAttribute('data-day-iso');
+                        renderAll();
+                        showToast(`Histórico carregado: ${state.activeDate.split('-').reverse().join('/')}`);
+                    });
+                });
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.style.display = 'flex';
+                el.classList.remove('hidden');
+            }
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.style.display = 'none';
+                el.classList.add('hidden');
+            }
+
+            function renderTrechosModalList() {
+                document.getElementById('inputRenameTrecho').value = state.activeTrecho;
+                const listEl = document.getElementById('trechosListContainer');
+                listEl.innerHTML = state.trechos.map(t => `
+                    <div class="flex items-center justify-between bg-slate-900 border ${t === state.activeTrecho ? 'border-sky-500' : 'border-slate-800'} rounded-lg px-2.5 py-1.5 text-xs">
+                        <span class="font-bold ${t === state.activeTrecho ? 'text-sky-300' : 'text-slate-200'}">${t}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" data-select-trecho="${t}" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-sky-700 text-[10px] font-bold text-white">Abrir</button>
+                            ${state.trechos.length > 1 ? `<button type="button" data-del-trecho="${t}" class="px-2 py-0.5 rounded bg-rose-950 hover:bg-rose-700 text-[10px] font-bold text-rose-200">Excluir</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function openJustificationModal(slotIdx) {
+                editingJustSlot = slotIdx;
+                const rec = getCurrentDayRecord();
+                document.getElementById('justModalTitle').textContent = `Justificativa — ${TIME_SLOTS[slotIdx].label}`;
+                document.getElementById('inputJustText').value = rec.slots[slotIdx].note || '';
+
+                const tagsEl = document.getElementById('quickTagsContainer');
+                tagsEl.innerHTML = state.quickTags.map(tag => `
+                    <button type="button" data-tag="${tag}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-bold text-amber-200">
+                        + ${tag}
+                    </button>
+                `).join('');
+
+                openModal('justModal');
+            }
+
+            function buildWhatsappMessage() {
+                const rec = getCurrentDayRecord();
+                const leader = document.getElementById('inputPassLeader').value.trim() || 'Operação';
+                const vac = Number(document.getElementById('inputAccumVacancies').value) || 0;
+                const note = document.getElementById('inputPassNote').value.trim();
+
+                let vacStatus = '🟢 Tranquilo (>15 vagas)';
+                if (vac < 10) vacStatus = '🔴 Crítico (<10 vagas)';
+                else if (vac <= 15) vacStatus = '🟡 Atenção (10 a 15 vagas)';
+                document.getElementById('accumVacancyBadge').textContent = vacStatus;
+
+                let totGoal = 0, totAct = 0, totStop = 0;
+                let occurrences = [];
+                rec.slots.forEach((s, i) => {
+                    totGoal += getSlotExpected(i, s.descMin);
+                    if (s.actual !== null) totAct += Number(s.actual);
+                    totStop += Number(s.stopMin) || 0;
+                    if ((s.note && s.note.trim()) || (s.stopMin && s.stopMin > 0)) {
+                        const tagStop = s.stopMin > 0 ? ` (Parada ${s.stopMin}m)` : '';
+                        const txt = s.note && s.note.trim() ? s.note.trim() : 'Parada apontada';
+                        occurrences.push(`⚠️ ${TIME_SLOTS[i].label}${tagStop}: ${txt}`);
+                    }
+                });
+
+                const diff = totAct - totGoal;
+                const dateBR = state.activeDate.split('-').reverse().join('/');
+                const lines = [
+                    `📋 *PASSAGEM DE TURNO — ANDON DIGITAL*`,
+                    `🏭 *Trecho:* ${state.activeTrecho}`,
+                    `📅 *Data:* ${dateBR} | *Resp:* ${leader}`,
+                    `📊 *Produção:* Prev ${totGoal}c | Real ${totAct}c (${diff >= 0 ? '+' : ''}${diff}c)`,
+                    `⏱️ *Paradas Turno:* ${totStop} min`,
+                    `🚗 *Acúmulo:* ${vac} vagas livres — ${vacStatus}`,
+                    ``,
+                    `*OCORRÊNCIAS HORA A HORA:*`,
+                    occurrences.length > 0 ? occurrences.join('\n') : '✅ Nenhuma parada/ocorrência registrada.',
+                    note ? `\n📝 *Recado:* ${note}` : ''
+                ].filter(Boolean);
+
+                document.getElementById('passPreviewText').value = lines.join('\n');
+            }
+
+            function renderAgendaList() {
+                const list = document.getElementById('passAgendaList');
+                if (!state.agenda || state.agenda.length === 0) {
+                    list.innerHTML = '<p class="text-slate-500 text-center py-4">Nenhuma passagem salva ainda.</p>';
+                    return;
+                }
+                list.innerHTML = state.agenda.slice(0, 15).map(item => `
+                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+                        <div class="font-bold text-emerald-300">${item.dateBR} • ${item.trecho}</div>
+                        <div class="text-slate-400 truncate">${item.summary}</div>
+                    </div>
+                `).join('');
+            }
+
+            function bindEvents() {
+                document.getElementById('trechoSelect').addEventListener('change', e => {
+                    state.activeTrecho = e.target.value;
+                    renderAll();
+                });
+
+                document.getElementById('btnManageTrechos').addEventListener('click', () => {
+                    renderTrechosModalList();
+                    openModal('trechosModal');
+                    const inp = document.getElementById('inputRenameTrecho');
+                    inp.focus();
+                    inp.select();
+                });
+
+                document.getElementById('btnCloseTrechos').addEventListener('click', () => closeModal('trechosModal'));
+
+                document.getElementById('btnSaveRenameTrecho').addEventListener('click', () => {
+                    const newName = document.getElementById('inputRenameTrecho').value.trim();
+                    if (!newName) return;
+                    const oldName = state.activeTrecho;
+                    const idx = state.trechos.indexOf(oldName);
+                    if (idx !== -1) state.trechos[idx] = newName;
+                    state.activeTrecho = newName;
+                    renderTrechosSelect();
+                    renderTrechosModalList();
+                    renderAll();
+                    showToast(`Renomeado para "${newName}"`);
+                });
+
+                document.getElementById('btnAddTrecho').addEventListener('click', () => {
+                    const name = document.getElementById('inputNewTrecho').value.trim();
+                    if (!name) return;
+                    if (!state.trechos.includes(name)) state.trechos.push(name);
+                    state.activeTrecho = name;
+                    document.getElementById('inputNewTrecho').value = '';
+                    renderTrechosSelect();
+                    renderTrechosModalList();
+                    renderAll();
+                    showToast(`Trecho "${name}" criado!`);
+                });
+
+                document.getElementById('trechosListContainer').addEventListener('click', e => {
+                    const selBtn = e.target.closest('[data-select-trecho]');
+                    if (selBtn) {
+                        state.activeTrecho = selBtn.getAttribute('data-select-trecho');
+                        renderTrechosSelect();
+                        renderTrechosModalList();
+                        renderAll();
+                    }
+                    const delBtn = e.target.closest('[data-del-trecho]');
+                    if (delBtn && state.trechos.length > 1) {
+                        const target = delBtn.getAttribute('data-del-trecho');
+                        state.trechos = state.trechos.filter(t => t !== target);
+                        if (state.activeTrecho === target) state.activeTrecho = state.trechos[0];
+                        renderTrechosSelect();
+                        renderTrechosModalList();
+                        renderAll();
+                    }
+                });
+
+                document.getElementById('activeDatePicker').addEventListener('change', e => {
+                    if (e.target.value) {
+                        state.activeDate = e.target.value;
+                        renderAll();
+                    }
+                });
+
+                document.getElementById('btnPrevDate').addEventListener('click', () => {
+                    const d = new Date(state.activeDate + 'T12:00:00');
+                    d.setDate(d.getDate() - 1);
+                    state.activeDate = d.toISOString().slice(0, 10);
+                    renderAll();
+                });
+
+                document.getElementById('btnNextDate').addEventListener('click', () => {
+                    const d = new Date(state.activeDate + 'T12:00:00');
+                    d.setDate(d.getDate() + 1);
+                    state.activeDate = d.toISOString().slice(0, 10);
+                    renderAll();
+                });
+
+                document.getElementById('btnResetDay').addEventListener('click', () => {
+                    const key = getRecordKey();
+                    state.records[key] = { slots: createEmptySlots() };
+                    delete state.monthlyTotals[key];
+                    renderAll();
+                    showToast(`Dia ${state.activeDate.split('-').reverse().join('/')} zerado!`);
+                });
+
+                document.getElementById('slotSelect').addEventListener('change', e => {
+                    state.activeSlot = Number(e.target.value);
+                    renderAll();
+                });
+
+                document.getElementById('inputHourGoal').addEventListener('input', e => {
+                    state.hourGoal = Math.max(1, Number(e.target.value) || 63);
+                    renderAll();
+                });
+
+                document.getElementById('inputCycleSec').addEventListener('input', e => {
+                    state.cycleSec = Math.max(1, Number(e.target.value) || 57);
+                    renderAll();
+                });
+
+                document.getElementById('inputActual').addEventListener('input', e => {
+                    const rec = getCurrentDayRecord();
+                    rec.slots[state.activeSlot].actual = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
+                    syncDayTotalToMonthly();
+                    renderAll();
+                });
+
+                document.getElementById('btnRealMinus').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    const curVal = rec.slots[state.activeSlot].actual !== null ? Number(rec.slots[state.activeSlot].actual) : 0;
+                    rec.slots[state.activeSlot].actual = Math.max(0, curVal - 1);
+                    syncDayTotalToMonthly();
+                    renderAll();
+                });
+
+                document.getElementById('btnRealPlus').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    const curVal = rec.slots[state.activeSlot].actual !== null ? Number(rec.slots[state.activeSlot].actual) : 0;
+                    rec.slots[state.activeSlot].actual = curVal + 1;
+                    syncDayTotalToMonthly();
+                    renderAll();
+                });
+
+                document.getElementById('sliderActual').addEventListener('input', e => {
+                    const rec = getCurrentDayRecord();
+                    rec.slots[state.activeSlot].actual = Number(e.target.value);
+                    syncDayTotalToMonthly();
+                    renderAll();
+                });
+
+                document.getElementById('inputDescMin').addEventListener('input', e => {
+                    const rec = getCurrentDayRecord();
+                    rec.slots[state.activeSlot].descMin = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+                    renderAll();
+                });
+
+                document.querySelectorAll('[data-desc-preset]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const add = Number(btn.getAttribute('data-desc-preset'));
+                        const rec = getCurrentDayRecord();
+                        const curD = Number(rec.slots[state.activeSlot].descMin) || 0;
+                        rec.slots[state.activeSlot].descMin = curD === add ? 0 : Math.min(60, add);
+                        renderAll();
+                    });
+                });
+
+                document.getElementById('inputStopMin').addEventListener('input', e => {
+                    const rec = getCurrentDayRecord();
+                    rec.slots[state.activeSlot].stopMin = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+                    renderAll();
+                });
+
+                document.getElementById('btnStopMinus').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    const curS = Number(rec.slots[state.activeSlot].stopMin) || 0;
+                    rec.slots[state.activeSlot].stopMin = Math.max(0, curS - 1);
+                    renderAll();
+                });
+
+                document.getElementById('btnStopPlus').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    const curS = Number(rec.slots[state.activeSlot].stopMin) || 0;
+                    rec.slots[state.activeSlot].stopMin = Math.min(60, curS + 1);
+                    renderAll();
+                });
+
+                document.getElementById('btnStopPlus5').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    const curS = Number(rec.slots[state.activeSlot].stopMin) || 0;
+                    rec.slots[state.activeSlot].stopMin = Math.min(60, curS + 5);
+                    renderAll();
+                });
+
+                document.getElementById('shiftTableBody').addEventListener('input', e => {
+                    const field = e.target.getAttribute('data-tbl-field');
+                    if (!field) return;
+                    const idx = Number(e.target.getAttribute('data-slot'));
+                    state.activeSlot = idx;
+                    renderSlotSelect();
+                    const rec = getCurrentDayRecord();
+                    if (field === 'actual') {
+                        rec.slots[idx].actual = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
+                        syncDayTotalToMonthly();
+                    } else {
+                        rec.slots[idx][field] = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+                    }
+                    renderAll();
+                });
+
+                document.getElementById('shiftTableBody').addEventListener('click', e => {
+                    const justBtn = e.target.closest('[data-just-slot]');
+                    if (justBtn) {
+                        const idx = Number(justBtn.getAttribute('data-just-slot'));
+                        state.activeSlot = idx;
+                        renderSlotSelect();
+                        renderAll();
+                        openJustificationModal(idx);
+                        return;
+                    }
+                    const row = e.target.closest('tr[data-slot]');
+                    if (row && e.target.tagName !== 'INPUT') {
+                        state.activeSlot = Number(row.getAttribute('data-slot'));
+                        renderSlotSelect();
+                        renderAll();
+                    }
+                });
+
+                document.querySelectorAll('.hour-filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.hourFilter = btn.getAttribute('data-filter');
+                        document.querySelectorAll('.hour-filter-btn').forEach(b => {
+                            b.className = b === btn
+                                ? 'hour-filter-btn px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-extrabold'
+                                : 'hour-filter-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold';
+                        });
+                        renderHourlyChart(getCurrentDayRecord().slots);
+                    });
+                });
+
+                document.querySelectorAll('.period-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.periodFilter = btn.getAttribute('data-period');
+                        document.querySelectorAll('.period-btn').forEach(b => {
+                            b.className = b === btn
+                                ? 'period-btn px-2 py-0.5 rounded bg-violet-600 text-white text-[10px] font-extrabold'
+                                : 'period-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold';
+                        });
+                        renderPeriodChart();
+                    });
+                });
+
+                document.getElementById('btnCloseJust').addEventListener('click', () => closeModal('justModal'));
+                document.getElementById('quickTagsContainer').addEventListener('click', e => {
+                    const tagBtn = e.target.closest('[data-tag]');
+                    if (!tagBtn) return;
+                    const tag = tagBtn.getAttribute('data-tag');
+                    const ta = document.getElementById('inputJustText');
+                    ta.value = ta.value.trim() ? `${ta.value.trim()} | ${tag}` : tag;
+                });
+                document.getElementById('btnAddQuickTag').addEventListener('click', () => {
+                    const val = document.getElementById('inputNewQuickTag').value.trim();
+                    if (!val) return;
+                    if (!state.quickTags.includes(val)) state.quickTags.push(val);
+                    document.getElementById('inputNewQuickTag').value = '';
+                    openJustificationModal(editingJustSlot);
+                    showToast('Motivo rápido adicionado!');
+                });
+                document.getElementById('btnClearJust').addEventListener('click', () => {
+                    document.getElementById('inputJustText').value = '';
+                });
+                document.getElementById('btnSaveJust').addEventListener('click', () => {
+                    const rec = getCurrentDayRecord();
+                    rec.slots[editingJustSlot].note = document.getElementById('inputJustText').value.trim();
+                    closeModal('justModal');
+                    renderAll();
+                    showToast('Justificativa salva!');
+                });
+
+                document.getElementById('btnOpenRules').addEventListener('click', () => {
+                    document.getElementById('inputGreenThreshold').value = state.greenThreshold;
+                    document.getElementById('inputYellowThreshold').value = state.yellowThreshold;
+                    openModal('rulesModal');
+                });
+                document.getElementById('btnCloseRules').addEventListener('click', () => closeModal('rulesModal'));
+                document.getElementById('btnSaveRules').addEventListener('click', () => {
+                    state.greenThreshold = Number(document.getElementById('inputGreenThreshold').value) || 100;
+                    state.yellowThreshold = Number(document.getElementById('inputYellowThreshold').value) || 95;
+                    closeModal('rulesModal');
+                    renderAll();
+                    showToast('Regras atualizadas!');
+                });
+
+                document.getElementById('btnFinishShift').addEventListener('click', () => {
+                    document.getElementById('finishShiftDateLabel').textContent = state.activeDate.split('-').reverse().join('/');
+                    openModal('finishShiftModal');
+                });
+                document.getElementById('btnCloseFinishShift').addEventListener('click', () => closeModal('finishShiftModal'));
+                document.getElementById('btnCancelFinishShift').addEventListener('click', () => closeModal('finishShiftModal'));
+                document.getElementById('btnConfirmFinishShift').addEventListener('click', () => {
+                    syncDayTotalToMonthly();
+                    if (document.getElementById('chkResetAfterFinish').checked) {
+                        state.records[getRecordKey()] = { slots: createEmptySlots() };
+                        state.activeSlot = 0;
+                        renderSlotSelect();
+                    }
+                    closeModal('finishShiftModal');
+                    renderAll();
+                    showToast('Turno consolidado no histórico!');
+                });
+
+                document.getElementById('btnOpenGuide').addEventListener('click', () => openModal('guideModal'));
+                document.getElementById('btnCloseGuide').addEventListener('click', () => closeModal('guideModal'));
+                document.getElementById('btnPrintGuidePdf').addEventListener('click', () => {
+                    document.body.classList.add('printing-guide');
+                    window.print();
+                    setTimeout(() => document.body.classList.remove('printing-guide'), 500);
+                });
+
+                document.getElementById('btnOpenShiftPass').addEventListener('click', () => {
+                    buildWhatsappMessage();
+                    renderAgendaList();
+                    openModal('shiftPassModal');
+                });
+                document.getElementById('btnCloseShiftPass').addEventListener('click', () => closeModal('shiftPassModal'));
+                ['inputPassLeader', 'inputAccumVacancies', 'inputPassNote'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', buildWhatsappMessage);
+                });
+                document.getElementById('btnSavePassAgenda').addEventListener('click', () => {
+                    const txt = document.getElementById('passPreviewText').value;
+                    state.agenda.unshift({
+                        dateBR: state.activeDate.split('-').reverse().join('/'),
+                        trecho: state.activeTrecho,
+                        summary: txt.split('\n')[3] || 'Passagem registrada'
+                    });
+                    saveState();
+                    renderAgendaList();
+                    showToast('Passagem salva na Agenda!');
+                });
+                document.getElementById('btnCopyWhatsapp').addEventListener('click', () => {
+                    const ta = document.getElementById('passPreviewText');
+                    ta.select();
+                    document.execCommand('copy');
+                    showToast('Copiado para colar no WhatsApp!');
+                });
+
+                document.getElementById('btnExportBackup').addEventListener('click', () => {
+                    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `backup_andon_${state.activeDate}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Backup .JSON salvo!');
+                });
+
+                document.getElementById('btnImportBackup').addEventListener('click', () => {
+                    document.getElementById('inputImportBackup').click();
+                });
+
+                document.getElementById('inputImportBackup').addEventListener('change', e => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        try {
+                            const imported = JSON.parse(ev.target.result);
+                            state = { ...state, ...imported };
+                            state.trechos = normalizeTrechoNames(state.trechos || DEFAULT_TRECHOS);
+                            renderTrechosSelect();
+                            renderSlotSelect();
+                            renderAll();
+                            showToast('Backup restaurado com sucesso!');
+                        } catch (err) {
+                            showToast('Arquivo de backup inválido.');
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+                    const emb = document.getElementById('embeddedState');
+                    if (emb) emb.textContent = JSON.stringify(state);
+                    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'index.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Arquivo index.html salvo com seus dados!');
+                });
+
+                document.getElementById('btnThemeToggle').addEventListener('click', () => {
+                    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.classList.toggle('theme-light', state.theme === 'light');
+                    saveState();
+                });
+
+                document.getElementById('btnPrint').addEventListener('click', () => {
+                    document.body.classList.remove('printing-guide');
+                    window.print();
+                });
+
+                setInterval(() => {
+                    const now = new Date();
+                    document.getElementById('liveClock').textContent = now.toTimeString().slice(0, 8);
+                }, 1000);
+            }
+
+            window.addEventListener('DOMContentLoaded', () => {
+                loadState();
+                if (state.theme === 'light') {
+                    document.documentElement.classList.add('theme-light');
+                }
+                renderTrechosSelect();
+                renderSlotSelect();
+                bindEvents();
+                renderAll();
+                if (window.lucide) window.lucide.createIcons();
+            });
+        })();
+    </script>
+</body>
+</html>
